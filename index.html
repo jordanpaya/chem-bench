@@ -517,11 +517,50 @@ p.eqn{margin:.3em 0 .6em}
 @media (max-width:460px){.tag.docket .long{display:none}}
 .eyebrow.grp{margin:30px 0 12px;color:var(--muted)}
 .hero + .eyebrow.grp{margin-top:6px}
+/* ---------- Unit 5 ---------- */
+.choice .sub{display:block;font-size:.82rem;color:var(--muted);font-weight:400}
+.dchips{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;margin:14px auto 0;max-width:620px}
+.dchips>span{border:1px solid var(--line);border-radius:8px;padding:5px 10px;font-family:var(--mono);font-size:.86rem;background:var(--bg);white-space:nowrap}
+.dchips b{font-weight:600;color:var(--muted);margin-right:7px}
+.dchips .f{font-weight:600}
+.hess{display:grid;gap:7px;text-align:left;max-width:600px;margin:0 auto}
+.hess .trow,.hess .grow{display:flex;gap:6px 14px;align-items:baseline;flex-wrap:wrap;padding:9px 13px;border:1px solid var(--line);border-radius:9px;background:var(--bg)}
+.hess .trow{border-color:var(--accent);background:var(--accent-soft)}
+.hess .hk{font-size:.68rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);font-weight:600;min-width:44px}
+.hess .eqn{flex:1;font-weight:600;min-width:0}
+.hess .dh{font-family:var(--mono);font-size:.9rem;color:var(--muted);white-space:nowrap}
+.sol{border:1px solid var(--line);border-radius:var(--rs);background:var(--surface);margin:10px 0}
+.sol summary{cursor:pointer;list-style:none;display:flex;gap:12px;align-items:flex-start;padding:13px 16px}
+.sol summary::-webkit-details-marker{display:none}
+.sol .n{font-family:var(--mono);font-size:.78rem;color:var(--muted);padding-top:3px;flex:none;min-width:1.4em}
+.sol .q{flex:1;min-width:0}
+.sol .show{flex:none;font-size:.8rem;font-weight:600;color:var(--accent);white-space:nowrap;padding-top:2px}
+.sol .show::before{content:"Show solution"}
+.sol[open] .show::before{content:"Hide"}
+.sol .body{padding:12px 16px 14px 16px;border-top:1px dashed var(--line);font-size:.95rem}
+.sol .body p:last-child,.sol .body ol:last-child{margin-bottom:0}
+.sol .sa{font-weight:600;color:var(--accent)}
+.hstack{display:grid;gap:0;margin:14px 0;border:1px solid var(--line);border-radius:var(--rs);background:var(--surface);overflow:hidden}
+.hstack>div{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:10px 16px;border-bottom:1px dashed var(--line)}
+.hstack>div:last-child{border-bottom:0}
+.hstack .tot{background:var(--accent-soft);font-weight:600;border-top:1px solid var(--line-strong)}
+.hstack .dh{font-family:var(--mono);white-space:nowrap}
+.hstack s{color:var(--muted);text-decoration-thickness:1.5px}
+.sheet{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:10px 24px 16px}
+.sheet .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:0 30px}
+.sheet .row{display:flex;flex-direction:column;gap:2px;padding:12px 0;border-bottom:1px dashed var(--line)}
+.sheet .k{font-size:.7rem;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);font-weight:600}
+.sheet .v{font-family:var(--mono);font-weight:600;color:var(--accent);font-size:1.02rem}
+.sheet p{font-size:.86rem;margin:12px 0 0}
+.ref .sheet{border:0;box-shadow:none;padding:0;background:none}
+.ref .sheet .grid{grid-template-columns:repeat(2,1fr)}
+@media (max-width:860px){.sheet .grid{grid-template-columns:1fr 1fr}}
+@media (max-width:560px){.sheet .grid,.ref .sheet .grid{grid-template-columns:1fr}.hess .grow .eqn{flex:1 1 70%}.hess .grow .dh{flex-basis:100%;padding-left:58px}.sol summary{flex-wrap:wrap}.sol .show{margin-left:calc(1.4em + 12px)}}
 </style>
 
 <main><div class="wrap" id="view"></div></main>
 <footer class="foot">
-  <span id="foot-unit">Chemistry · Units 3 and 4 · Reactions and Stoichiometry</span>
+  <span id="foot-unit">Chemistry · Unit 5 · Thermochemistry and Thermodynamics</span>
   <span>Progress is saved in this browser.</span>
   <button class="linkbtn" onclick="resetProgress()">Reset all progress</button>
 </footer>
@@ -2583,6 +2622,791 @@ const U34_REF={
 Object.assign(GOALS,GOALS_U34);
 </script>
 <script>
+/* ===================== UNIT 5: THERMOCHEMISTRY & THERMODYNAMICS ===================== */
+const U5_TOPICS=[
+ {id:'exoendo',unit:5,title:'System, Surroundings & Exo vs Endo',blurb:'Which way the energy flows, and what that does to every sign.',lead:'Decide whether a process is exothermic or endothermic and get every sign right.'},
+ {id:'calor',unit:5,title:'Calorimetry',blurb:'Turn a temperature change into Q, then into ΔH per mole.',lead:'Use Q = msΔT + cΔT to measure the heat of a reaction, then convert it to ΔH in kJ/mol.'},
+ {id:'hess',unit:5,title:"Hess's Law",blurb:'Flip, multiply, and add equations until only the target is left.',lead:'Find a ΔH you cannot measure directly by combining reactions you can.'},
+ {id:'bonds',unit:5,title:'Bond Energies',blurb:'Bonds broken minus bonds formed. The one formula that runs backwards.',lead:'Estimate ΔH by adding up the bonds that break and the bonds that form.'},
+ {id:'hform',unit:5,title:'Heats of Formation',blurb:'What ΔHf means, and products minus reactants.',lead:'Use a table of ΔHf values to calculate the ΔH of any reaction.'},
+ {id:'heatst',unit:5,title:'Heat Stoichiometry',blurb:'Grams to moles to kilojoules, using the balanced equation.',lead:'Treat the ΔH of a balanced equation as one more conversion factor.'},
+ {id:'entropy',unit:5,title:'Entropy: Predicting ΔS',blurb:'Disorder, and a three-step check for the sign of ΔS.',lead:'Predict whether the entropy of the system goes up or down.'},
+ {id:'spont',unit:5,title:'ΔS of the Universe & Spontaneity',blurb:'System plus surroundings decides whether a reaction goes on its own.',lead:'Combine ΔS of the system and the surroundings to decide whether a process is spontaneous.'},
+ {id:'sstd',unit:5,title:'Calculating ΔS from S°',blurb:'Products minus reactants again, but elements are not zero.',lead:'Calculate the entropy change of a reaction from standard molar entropies.'},
+ {id:'gibbs',unit:5,title:'Gibbs Free Energy',blurb:'ΔG = ΔH − TΔS, the four cases, and the pivot temperature.',lead:'Use ΔG to decide whether a reaction is spontaneous and at which temperatures.'},
+ {id:'mgolab',unit:5,title:'The MgO Lab',blurb:"Calorimetry plus Hess's Law to get the ΔHf of MgO.",lead:'Put calorimetry and Hess\'s Law together the way the lab does.'},
+];
+const GOALS_U5={exoendo:40,calor:20,hess:20,bonds:20,hform:20,heatst:20,entropy:40,spont:30,sstd:20,gibbs:25,mgolab:20};
+
+/* ---------- helpers ---------- */
+const mn5=s=>String(s).replace(/-/g,'−');
+const fd5=(x,d)=>mn5((+x).toFixed(d));
+const sg5=(x,d)=>(x>0?'+':'')+fd5(x,d);
+const k35=x=>Math.abs(x)>=1000?sci(x,3):mn5(sig(x,3));
+const sk35=x=>(x>0?'+':'')+k35(x);
+const big5=h=>`<span class="big eqn">${h}</span>`;
+const chips5=a=>`<div class="dchips">${a.map(([k,v])=>`<span><b>${k}</b>${v}</span>`).join('')}</div>`;
+const ol5=a=>`<ol>${a.filter(Boolean).map(s=>`<li>${s}</li>`).join('')}</ol>`;
+const D5_SIGN='<b>Check the sign.</b> The size is right, but the sign is backwards.';
+function pS5(s){s=String(s==null?'':s).trim().replace(/^\+\s*/,'').replace(/\s*(kj\s*\/\s*mol|j\s*\/\s*(mol)?\s*[·*.\s]?\s*k|kj|j|k|°\s*c)\s*$/i,'');return parseNum(s);}
+function sChk5(raw,ans,alts,signMsg){const u=pS5(raw),T=0.025;const ok=!isNaN(u)&&close(u,ans,T);let diag='';
+  if(!ok&&!isNaN(u)){if(close(-u,ans,T))diag=signMsg||D5_SIGN;else for(const a of (alts||[])){if(a&&isFinite(a[0])&&!close(Math.abs(a[0]),Math.abs(ans),0.03)&&close(Math.abs(u),Math.abs(a[0]),T)){diag=a[1];break;}}}
+  return {ok,diag};}
+const sQ5=(v,ans,alts,signMsg)=>{const r=sChk5(v.a,ans,alts,signMsg);return {...r,fields:{a:r.ok}};};
+function aChk5(raw,ans,alts){const u=Math.abs(pS5(raw)),T=0.025;const ok=!isNaN(u)&&close(u,Math.abs(ans),T);let diag='';if(!ok&&!isNaN(u))for(const a of (alts||[])){if(a&&isFinite(a[0])&&!close(Math.abs(a[0]),Math.abs(ans),0.03)&&close(u,Math.abs(a[0]),T)){diag=a[1];break;}}return {ok,diag};}
+const aQ5=(v,ans,alts)=>{const r=aChk5(v.a,ans,alts);return {...r,fields:{a:r.ok}};};
+const sfield5=(label,ph)=>[{key:'a',label,placeholder:ph||'number with its sign',hint:'Type a minus sign for negative answers, such as -41.7.'}];
+const mc5=(type,ask,prompt,choices,correct,why,layout)=>({kind:'mc',type,ask,prompt:prompt||'',choices,correct,why:/^<(p|ol|ul)/.test(why)?why:`<p>${why}</p>`,...(layout?{layout}:{})});
+
+/* ---------- thermodynamic data: [ΔHf kJ/mol, S° J/mol·K] ---------- */
+const TD5={'H2(g)':[0,130.7],'O2(g)':[0,205.2],'N2(g)':[0,191.6],'Cl2(g)':[0,223.1],'C(s)':[0,5.7],'Fe(s)':[0,27.3],'Al(s)':[0,28.3],
+ 'H2O(l)':[-285.8,69.9],'H2O(g)':[-241.8,188.8],'CO(g)':[-110.5,197.7],'CO2(g)':[-393.5,213.8],
+ 'CH4(g)':[-74.8,186.3],'C2H6(g)':[-84.7,229.6],'C3H8(g)':[-103.8,270.3],'C2H4(g)':[52.3,219.6],'C2H2(g)':[226.7,200.9],
+ 'NH3(g)':[-46.1,192.5],'NO(g)':[90.3,210.8],'NO2(g)':[33.2,240.1],'N2O4(g)':[9.2,304.4],
+ 'SO2(g)':[-296.8,248.2],'SO3(g)':[-395.7,256.8],'HCl(g)':[-92.3,186.9],'H2S(g)':[-20.6,205.8],
+ 'CaCO3(s)':[-1206.9,92.9],'CaO(s)':[-635.1,39.8],'Fe2O3(s)':[-824.2,87.4],'Al2O3(s)':[-1675.7,50.9],
+ 'CH3OH(l)':[-238.7,126.8],'C2H5OH(l)':[-277.7,160.7],'CCl4(g)':[-95.7,309.7],'H2O2(l)':[-187.8,109.6]};
+const rx5=(R,P,name)=>({R,P,name});
+const TRX5=[
+ rx5([[1,'CH4(g)'],[2,'O2(g)']],[[1,'CO2(g)'],[2,'H2O(l)']]),
+ rx5([[1,'CH4(g)'],[2,'O2(g)']],[[1,'CO2(g)'],[2,'H2O(g)']]),
+ rx5([[2,'CO(g)'],[1,'O2(g)']],[[2,'CO2(g)']]),
+ rx5([[1,'C3H8(g)'],[5,'O2(g)']],[[3,'CO2(g)'],[4,'H2O(l)']]),
+ rx5([[2,'C2H6(g)'],[7,'O2(g)']],[[4,'CO2(g)'],[6,'H2O(l)']]),
+ rx5([[1,'C2H4(g)'],[3,'O2(g)']],[[2,'CO2(g)'],[2,'H2O(l)']]),
+ rx5([[2,'C2H2(g)'],[5,'O2(g)']],[[4,'CO2(g)'],[2,'H2O(l)']]),
+ rx5([[1,'N2(g)'],[3,'H2(g)']],[[2,'NH3(g)']]),
+ rx5([[2,'SO2(g)'],[1,'O2(g)']],[[2,'SO3(g)']]),
+ rx5([[2,'NO(g)'],[1,'O2(g)']],[[2,'NO2(g)']]),
+ rx5([[1,'CaCO3(s)']],[[1,'CaO(s)'],[1,'CO2(g)']]),
+ rx5([[2,'H2S(g)'],[3,'O2(g)']],[[2,'H2O(l)'],[2,'SO2(g)']]),
+ rx5([[1,'Fe2O3(s)'],[3,'CO(g)']],[[2,'Fe(s)'],[3,'CO2(g)']]),
+ rx5([[2,'Al(s)'],[1,'Fe2O3(s)']],[[1,'Al2O3(s)'],[2,'Fe(s)']]),
+ rx5([[2,'CH3OH(l)'],[3,'O2(g)']],[[2,'CO2(g)'],[4,'H2O(l)']]),
+ rx5([[1,'C2H5OH(l)'],[3,'O2(g)']],[[2,'CO2(g)'],[3,'H2O(l)']]),
+ rx5([[4,'NH3(g)'],[5,'O2(g)']],[[4,'NO(g)'],[6,'H2O(g)']]),
+ rx5([[2,'NO2(g)']],[[1,'N2O4(g)']]),
+ rx5([[1,'H2(g)'],[1,'Cl2(g)']],[[2,'HCl(g)']]),
+ rx5([[2,'H2O2(l)']],[[2,'H2O(l)'],[1,'O2(g)']]),
+ rx5([[1,'N2(g)'],[1,'O2(g)']],[[2,'NO(g)']]),
+ rx5([[1,'N2(g)'],[2,'O2(g)']],[[2,'NO2(g)']]),
+ rx5([[1,'CCl4(g)']],[[1,'C(s)'],[2,'Cl2(g)']]),
+ rx5([[2,'H2(g)'],[1,'O2(g)']],[[2,'H2O(l)']]),
+ rx5([[2,'H2(g)'],[1,'O2(g)']],[[2,'H2O(g)']]),
+ rx5([[2,'H2O(g)']],[[2,'H2(g)'],[1,'O2(g)']]),
+ rx5([[2,'NH3(g)']],[[1,'N2(g)'],[3,'H2(g)']]),
+ rx5([[2,'SO3(g)']],[[2,'SO2(g)'],[1,'O2(g)']]),
+ rx5([[1,'CO(g)'],[2,'H2(g)']],[[1,'CH3OH(l)']]),
+ rx5([[1,'C2H4(g)'],[1,'H2(g)']],[[1,'C2H6(g)']]),
+];
+const spF5=k=>k.replace(/\(\w+\)$/,''),spP5=k=>k.match(/\((\w+)\)$/)[1];
+const spH5=k=>fx(spF5(k))+stt(spP5(k));
+const side5=a=>a.map(([c,k])=>kf(c)+spH5(k)).join(' + ');
+const trxH5=r=>side5(r.R)+' → '+side5(r.P);
+const tsum5=(a,i)=>a.reduce((s,[c,k])=>s+c*TD5[k][i],0);
+const trxDH5=r=>tsum5(r.P,0)-tsum5(r.R,0),trxDS5=r=>tsum5(r.P,1)-tsum5(r.R,1);
+const gasN5=a=>a.reduce((s,[c,k])=>s+(spP5(k)==='g'?c:0),0);
+const isEl5=k=>TD5[k][0]===0;
+
+
+/* ---------- Lesson 0: exo vs endo ---------- */
+const EE_PAIR5=['<b>Exothermic</b><span class="sub">ΔH is negative</span>','<b>Endothermic</b><span class="sub">ΔH is positive</span>'];
+const eeQ5=(type,ask,exo,why,prompt)=>mc5(type,ask,prompt,EE_PAIR5,exo?0:1,why,'pair');
+const ee45=(type,ask,prompt,exo,x,why)=>mc5(type,ask,prompt,[`Exothermic, ΔH = −${x} kJ`,`Exothermic, ΔH = +${x} kJ`,`Endothermic, ΔH = +${x} kJ`,`Endothermic, ΔH = −${x} kJ`],exo?0:2,why);
+const EE_BANK5=[
+ ['Steam condenses into liquid water.',1,'Condensing goes <b>down</b> the phase ladder (gas → liquid). The water gives energy to its surroundings, so it is exothermic.'],
+ ['Dry ice (solid CO₂) sublimes.',0,'Sublimation goes <b>up</b> the phase ladder (solid → gas). The CO₂ has to take in energy, so it is endothermic.'],
+ ['Water freezes.',1,'Freezing goes down the phase ladder (liquid → solid). The water releases energy as it locks into a solid.'],
+ ['An ice cube melts in your hand.',0,'Melting goes up the phase ladder (solid → liquid). The ice takes heat from your hand, which is why your hand feels cold.'],
+ ['Water boils.',0,'Boiling goes up the phase ladder (liquid → gas). You have to keep adding heat for it to continue.'],
+ ['Iodine vapor deposits as solid crystals on a cold surface.',1,'Deposition goes down the phase ladder (gas → solid), so energy is released.'],
+ ['The H−H bond in H₂ is broken.',0,'Breaking a bond <b>always</b> takes energy, so it is always endothermic.'],
+ ['Two O atoms form an O=O bond.',1,'Forming a bond <b>always</b> releases energy, so it is always exothermic.'],
+ ['A salt dissolves and the beaker feels cold.',0,'The beaker is part of the surroundings. It feels cold because the dissolving pulled heat out of it, so the process is endothermic.'],
+ ['Two solutions are mixed and the beaker feels hot.',1,'The beaker is part of the surroundings. It got hot because the reaction pushed heat into it, so the reaction is exothermic.'],
+ ['Sweat evaporates off your skin. (Classify it for the water.)',0,'Evaporation goes up the phase ladder. The water pulls heat from your body, which is why sweating cools you down.'],
+ ['ΔH<sub>f</sub> of NH₃ is −46 kJ/mol. Forming NH₃ from its elements is…',1,'A negative ΔH means energy leaves the system, so forming NH₃ is exothermic.'],
+ ['In a calorimeter, the water absorbed heat. The reaction was…',1,'The water is the surroundings. If the water <b>absorbed</b> heat, the reaction must have <b>released</b> it. Don\'t mix up the water with the reaction.'],
+ ['In a calorimeter, the water lost heat. The reaction was…',0,'The water is the surroundings. If the water lost heat, that heat went into the reaction, so the reaction is endothermic.'],
+ ['A reaction makes ΔS<sub>surr</sub> positive. The reaction is…',1,'The surroundings become more disordered when they are heated. Heat entering the surroundings means the reaction is exothermic.'],
+ ['A reaction makes ΔS<sub>surr</sub> negative. The reaction is…',0,'The surroundings become more ordered when they lose heat. That heat went into the reaction, so it is endothermic.'],
+ ['A campfire burns wood.',1,'Combustion releases heat and light to the surroundings.'],
+ ['An instant cold pack is squeezed and turns cold.',0,'The pack pulls heat from whatever touches it, so the process inside is endothermic.'],
+ ['Photosynthesis: 6 CO₂ + 6 H₂O + energy → C₆H₁₂O₆ + 6 O₂',0,'Energy is written as a <b>reactant</b>, so the reaction takes energy in.'],
+ ['A reaction\'s products are lower in energy than its reactants.',1,'The system ended with less energy than it started with. The difference left as heat, so ΔH is negative.'],
+];
+const EE_EQ5=[['N₂ + O₂','2 NO',180,0],['CH₄ + 2 O₂','CO₂ + 2 H₂O',890,1],['2 H₂ + O₂','2 H₂O',484,1],['CaCO₃','CaO + CO₂',178,0],['2 H₂O','2 H₂ + O₂',572,0],['C + O₂','CO₂',394,1],['N₂ + 3 H₂','2 NH₃',92,1],['2 NH₃','N₂ + 3 H₂',92,0],['C₃H₈ + 5 O₂','3 CO₂ + 4 H₂O',2220,1],['2 SO₃','2 SO₂ + O₂',198,0]];
+const EE_PROP5=[['energy flows…','from the system to the surroundings','from the surroundings to the system'],['the sign of ΔH is…','negative','positive'],['the sign of Q, measured for the surroundings, is…','positive','negative'],['the temperature of the surroundings…','goes up','goes down'],['energy is written in the equation as a…','product','reactant'],['the sign of ΔS<sub>surr</sub> is…','positive','negative'],['the container feels…','hot','cold']];
+const EE_GEN5={
+ scene(){const [q,exo,why]=rnd(EE_BANK5);return eeQ5('Exo or endo?',q,!!exo,why);},
+ temp(){const up=Math.random()<.5,ti=+(18+Math.random()*8).toFixed(1),d=+(3+Math.random()*14).toFixed(1),tf=+(ti+(up?d:-d)).toFixed(1);
+  return eeQ5('Calorimeter',`A reaction runs in a calorimeter. The water goes from ${ti.toFixed(1)} °C to ${tf.toFixed(1)} °C. The reaction is…`,up,up?'The water got warmer, so the surroundings gained heat (Q is +). That heat came out of the reaction, so the reaction is exothermic and ΔH is negative.':'The water got colder, so the surroundings lost heat (Q is −). The reaction pulled that heat in, so it is endothermic and ΔH is positive.');},
+ qsign(){const pos=Math.random()<.5,q=rint(40,600)*10;
+  return eeQ5('Sign of Q',`In a calorimetry experiment, Q = ${pos?'+':'−'}${q} J. The reaction is…`,pos,pos?'Q is measured for the surroundings. A positive Q means the water gained heat, so the reaction released it: exothermic, ΔH negative.':'Q is measured for the surroundings. A negative Q means the water lost heat, so the reaction absorbed it: endothermic, ΔH positive.');},
+ eq(){let R,P,x,exo;if(Math.random()<.4){const [a,b,c]=pickN(['A','B','D','E','G','X','Y','Z'],3);R=`${a} + ${b}`;P=`2 ${c}`;x=rint(4,90)*10;exo=Math.random()<.5;}else [R,P,x,exo]=rnd(EE_EQ5);
+  return ee45('Energy in the equation','Classify the reaction and give its ΔH.',big5(exo?`${R} → ${P} + ${x} kJ`:`${R} + ${x} kJ → ${P}`),!!exo,x,exo?`Energy is written as a <b>product</b>, so it leaves the reaction: exothermic, ΔH = −${x} kJ.`:`Energy is written as a <b>reactant</b>, so the reaction takes it in: endothermic, ΔH = +${x} kJ.`);},
+ rev(){const x=rint(300,9000)/10,exo=Math.random()<.5;
+  return ee45('Reversing a reaction',`A reaction has ΔH = ${exo?'−':'+'}${x} kJ. What is true of the <b>reverse</b> reaction?`,'',!exo,x,`Flipping a reaction flips the sign of ΔH and keeps the size. The forward reaction is ${exo?'exothermic':'endothermic'}, so the reverse is ${exo?'endothermic':'exothermic'} with ΔH = ${exo?'+':'−'}${x} kJ.`);},
+ bonds(){const b=rint(30,260)*10,f=b+(Math.random()<.5?-1:1)*rint(5,60)*10,ans=b-f;
+  return {type:'Broken vs formed',ask:`In a reaction, the bonds broken total ${b} kJ and the bonds formed total ${f} kJ. What is ΔH?`,prompt:'',fields:sfield5('ΔH (kJ)'),
+   check:v=>({...sQ5(v,ans,[],'<b>Broken minus formed.</b> Breaking bonds costs energy (+) and forming bonds releases it (−), so ΔH = broken − formed.'),why:`<p>ΔH = bonds broken − bonds formed = ${b} − ${f} = <b>${sg5(ans,0)} kJ</b>, so the reaction is ${ans<0?'exothermic':'endothermic'}.</p>`})};},
+ table(){const exo=Math.random()<.5,[p,a,b]=rnd(EE_PROP5),{choices,correct}=mcFrom(exo?a:b,[exo?b:a]);
+  return mc5('The master table',`In an <b>${exo?'exothermic':'endothermic'}</b> reaction, ${p}`,'',choices.map(cap),correct,`${exo?'Exothermic: energy exits the system and enters the surroundings. ΔH is −, Q is +, the surroundings warm up, energy is a product, and ΔS<sub>surr</sub> is +.':'Endothermic: energy leaves the surroundings and enters the system. ΔH is +, Q is −, the surroundings cool down, energy is a reactant, and ΔS<sub>surr</sub> is −.'}`,'pair');}
+};
+GEN.exoendo=()=>EE_GEN5[wpick([[34,'scene'],[12,'temp'],[10,'qsign'],[14,'eq'],[10,'rev'],[8,'bonds'],[12,'table']])]();
+
+/* ---------- Lesson 1: calorimetry ---------- */
+const CAL_SALTS5=[['NaOH',-44.5],['KOH',-57.6],['LiCl',-37.0],['CaCl2',-81.3],['KCl',17.2],['NH4NO3',25.7],['NH4Cl',14.8],['KNO3',34.9],['NaNO3',20.5]];
+function calMake5(f,h,m,ms,c,lo,hi){const M=MM(f),n=m/M,dT0=-h*1000*n*(lo+Math.random()*(hi-lo))/(ms*4.18+c);if(Math.abs(dT0)<1.5||Math.abs(dT0)>28)return null;
+  const ti=+(19+Math.random()*6).toFixed(1),tf=+(ti+dT0).toFixed(1),dT=+(tf-ti).toFixed(1),Q=ms*4.18*dT+c*dT;return {f,M,m,ms,c,n,ti,tf,dT,Q,dH:-Q/1000/n};}
+function calSetup5(){for(let t=0;t<400;t++){const [f,h]=rnd(CAL_SALTS5),m=+(1.5+Math.random()*4.5).toFixed(2),ms=+(rnd([40,50,60,75,100])+m).toFixed(1),c=Math.random()<.5?0:+(4+Math.random()*12).toFixed(1),s=calMake5(f,h,m,ms,c,0.92,1.08);if(s)return s;}return calSetup5();}
+const calChips5=s=>chips5([[`${fx(s.f)}`,s.m.toFixed(2)+' g'],['solution',s.ms.toFixed(1)+' g'],['T<sub>i</sub>',s.ti.toFixed(1)+' °C'],['T<sub>f</sub>',s.tf.toFixed(1)+' °C'],['s','4.18 J/g·°C'],['c',s.c?s.c.toFixed(1)+' J/°C':'0']]);
+const calQline5=s=>s.c?`Q = msΔT + cΔT = (${s.ms.toFixed(1)})(4.18)(${fd5(s.dT,1)}) + (${s.c.toFixed(1)})(${fd5(s.dT,1)}) = ${sg5(s.Q,0)} J`:`Q = msΔT = (${s.ms.toFixed(1)})(4.18)(${fd5(s.dT,1)}) = ${sg5(s.Q,0)} J`;
+const calSteps5=s=>[`ΔT = ${s.tf.toFixed(1)} − ${s.ti.toFixed(1)} = ${sg5(s.dT,1)} °C`,calQline5(s),`Moles: ${s.m.toFixed(2)} g ÷ ${s.M.toFixed(2)} g/mol = ${g3(s.n)} mol ${fx(s.f)}`,`ΔH = −Q ÷ mol = ${fd5(-s.Q/1000,3)} kJ ÷ ${g3(s.n)} mol = <b>${sk35(s.dH)} kJ/mol</b> (${s.dH<0?'exothermic':'endothermic'})`];
+const calAlts5=s=>[[s.Q/s.n,'<b>Convert J to kJ.</b> Q comes out in joules, and ΔH is reported in kJ/mol. Divide by 1000.'],s.c?[(s.ms*4.18*s.dT)/1000/s.n,'<b>Include the calorimeter.</b> A calorimeter constant was given, so Q = msΔT + cΔT.']:null,[(s.m*4.18*s.dT+s.c*s.dT)/1000/s.n,'<b>Use the mass of the whole solution</b> for m, not just the mass of the solid that dissolved.'],[s.Q/1000,'<b>Divide by moles.</b> That is the heat for this sample in kJ. ΔH is per mole, so divide by the moles that dissolved.'],[s.Q,'<b>That is Q in joules.</b> Convert to kJ, divide by the moles, and flip the sign to get ΔH.']];
+const D5_CALSIGN='<b>Flip the sign.</b> Q describes the water (the surroundings). ΔH describes the reaction, so ΔH = −Q ÷ mol.';
+const CAL_BANK5=[
+ {q:'In Q = msΔT, what does m stand for?',a:'The mass of the solution that changes temperature',d:['The mass of the solid that dissolved','The molar mass of the solute','The moles of solute'],why:'m is the mass of everything that is heating up or cooling down, which is the whole solution.'},
+ {q:'Why is there a minus sign in ΔH = −Q ÷ mol?',a:'Q is measured for the surroundings, and the system has the opposite sign',d:['Because ΔH is always negative','Because temperature always drops','To convert joules to kilojoules'],why:'Whatever heat the water gains, the reaction lost, and the other way around. The minus sign switches from the surroundings\' point of view to the system\'s.'},
+ {q:'A calorimeter constant of c = 8.0 J/°C is given. What should you do with it?',a:'Add cΔT to msΔT when you calculate Q',d:['Ignore it, since the cup does not react','Multiply it by the moles','Subtract it from the final temperature'],why:'The cup warms up or cools down along with the solution, so it absorbs or gives up cΔT of heat.'},
+ {q:'How is ΔT calculated?',a:'Final temperature − initial temperature',d:['Initial temperature − final temperature','Whichever way gives a positive number','Final temperature ÷ initial temperature'],why:'ΔT is always final − initial. A temperature drop gives a negative ΔT, a negative Q, and a positive ΔH.'},
+ {q:'What units should a final ΔH from calorimetry have?',a:'kJ/mol',d:['J/g·°C','J/°C','°C/mol'],why:'Calculate Q in joules, convert to kJ, then divide by moles.'},
+ {q:'The temperature of the solution drops during a dissolving experiment. What are the signs?',a:'Q is negative and ΔH is positive',d:['Q is positive and ΔH is negative','Both are negative','Both are positive'],why:'A drop means ΔT is negative, so Q is negative. The reaction absorbed that heat, so ΔH is positive (endothermic).'},
+];
+const CAL_GEN5={
+ dH(){const s=calSetup5();return {type:'ΔH from calorimetry',ask:`${s.m.toFixed(2)} g of ${fx(s.f)} dissolves in water in a calorimeter. Find ΔH for dissolving ${fx(s.f)}.`,prompt:calChips5(s),fields:sfield5('ΔH (kJ/mol)'),
+   check:v=>({...sQ5(v,s.dH,calAlts5(s),D5_CALSIGN),why:ol5(calSteps5(s))})};},
+ Q(){const s=calSetup5();return {type:'Heat absorbed by the surroundings',ask:`${s.m.toFixed(2)} g of ${fx(s.f)} dissolves in water in a calorimeter. Find Q, in joules.`,prompt:calChips5(s),fields:sfield5('Q (J)'),
+   check:v=>({...sQ5(v,s.Q,[s.c?[s.ms*4.18*s.dT,'<b>Include the calorimeter.</b> A calorimeter constant was given, so add cΔT.']:null,[s.m*4.18*s.dT+s.c*s.dT,'<b>Use the mass of the whole solution</b> for m.'],[s.Q/1000,'<b>The question asks for joules.</b> msΔT with s in J/g·°C already gives joules.']],'<b>ΔT is final − initial.</b> The temperature went '+(s.dT>0?'up, so Q is positive.':'down, so Q is negative.')),why:ol5(calSteps5(s).slice(0,2).map((x,i)=>i?x.replace(/= ([^=]*) J$/,'= <b>$1 J</b>'):x))})};},
+ concept(){return bankQ(rnd(CAL_BANK5));}
+};
+GEN.calor=()=>CAL_GEN5[wpick([[55,'dH'],[25,'Q'],[20,'concept']])]();
+
+/* ---------- Lesson 2: Hess's Law ---------- */
+const HL5=()=>pickN(['A','B','C','D','E','G','X','Y','Z'],4);
+const rh5=()=>(Math.random()<.65?-1:1)*rint(8,112)*5;
+const sgn5=x=>{const r=Math.round(x*10)/10;return sg5(r,r%1?1:0);};
+const D5_FLIP='<b>Flip the sign.</b> When you reverse a reaction, its ΔH changes sign.';
+const D5_MULT='<b>Scale ΔH too.</b> When you multiply or divide a reaction, do the same to its ΔH.';
+const hessP5=(target,given)=>`<div class="hess"><div class="trow"><span class="hk">Target</span><span class="eqn">${target}</span></div>${given.map(([e,h],i)=>`<div class="grow"><span class="hk">${i+1}</span><span class="eqn">${e}</span><span class="dh">ΔH = ${sgn5(h)} kJ</span></div>`).join('')}</div>`;
+const hessQ5=o=>({type:"Hess's Law",ask:'Find ΔH for the target reaction.',prompt:hessP5(o.target,o.given),fields:sfield5('ΔH of the target (kJ)'),check:v=>({...sQ5(v,o.ans,o.wrongs),why:ol5(o.steps)})});
+const HESS_T5=[
+ ()=>{const [A,B,C,D]=HL5(),h1=rh5(),h2=rh5();return {target:`${A} + ${B} → ${D}`,given:[[`${A} + ${B} → ${C}`,h1],[`${D} → ${C}`,h2]],ans:h1-h2,wrongs:[[h1+h2,D5_FLIP]],
+   steps:[`Keep reaction 1: ${A} + ${B} → ${C}, ΔH = ${sgn5(h1)} kJ`,`Reverse reaction 2 so ${D} is a product: ${C} → ${D}, ΔH = ${sgn5(-h2)} kJ`,`Add them. ${C} cancels: ${sgn5(h1)} + (${sgn5(-h2)}) = <b>${sgn5(h1-h2)} kJ</b>`]};},
+ ()=>{const [A,B,,D]=HL5(),h1=rh5(),h2=rh5();return {target:`2 ${A} → ${D}`,given:[[`${A} → ${B}`,h1],[`2 ${B} → ${D}`,h2]],ans:2*h1+h2,wrongs:[[h1+h2,D5_MULT]],
+   steps:[`Double reaction 1 to get 2 ${A}: 2 ${A} → 2 ${B}, ΔH = 2(${sgn5(h1)}) = ${sgn5(2*h1)} kJ`,`Keep reaction 2: 2 ${B} → ${D}, ΔH = ${sgn5(h2)} kJ`,`Add them. 2 ${B} cancels: ${sgn5(2*h1)} + (${sgn5(h2)}) = <b>${sgn5(2*h1+h2)} kJ</b>`]};},
+ ()=>{const [A,B,,D]=HL5(),h1=rh5()*2,h2=rh5();return {target:`${A} → 2 ${D}`,given:[[`2 ${A} → 2 ${B}`,h1],[`2 ${D} → ${B}`,h2]],ans:h1/2-h2,wrongs:[[h1-h2,D5_MULT],[h1/2+h2,D5_FLIP],[h1+h2,D5_FLIP]],
+   steps:[`Halve reaction 1 to get 1 ${A}: ${A} → ${B}, ΔH = ${sgn5(h1)} ÷ 2 = ${sgn5(h1/2)} kJ`,`Reverse reaction 2 so ${D} is a product: ${B} → 2 ${D}, ΔH = ${sgn5(-h2)} kJ`,`Add them. ${B} cancels: ${sgn5(h1/2)} + (${sgn5(-h2)}) = <b>${sgn5(h1/2-h2)} kJ</b>`]};},
+ ()=>{const [A,B,C,D]=HL5(),h1=rh5(),h2=rh5(),h3=rh5();return {target:`${A} → ${D}`,given:[[`${A} → ${B}`,h1],[`${C} → ${B}`,h2],[`${C} → ${D}`,h3]],ans:h1-h2+h3,wrongs:[[h1+h2+h3,D5_FLIP]],
+   steps:[`Keep reaction 1: ${A} → ${B}, ΔH = ${sgn5(h1)} kJ`,`Reverse reaction 2 so ${B} is used up and ${C} is made: ${B} → ${C}, ΔH = ${sgn5(-h2)} kJ`,`Keep reaction 3: ${C} → ${D}, ΔH = ${sgn5(h3)} kJ`,`Add them. ${B} and ${C} cancel: ${sgn5(h1)} + (${sgn5(-h2)}) + (${sgn5(h3)}) = <b>${sgn5(h1-h2+h3)} kJ</b>`]};},
+ ()=>{const [A,B,C,D]=HL5(),h1=rh5(),h2=rh5();return {target:`2 ${A} + ${B} → 2 ${D}`,given:[[`${A} + ½ ${B} → ${C}`,h1],[`${D} → ${C}`,h2]],ans:2*h1-2*h2,wrongs:[[h1-h2,D5_MULT],[2*h1+2*h2,D5_FLIP],[2*h1-h2,D5_MULT],[h1+h2,D5_FLIP]],
+   steps:[`Double reaction 1: 2 ${A} + ${B} → 2 ${C}, ΔH = ${sgn5(2*h1)} kJ`,`Reverse and double reaction 2: 2 ${C} → 2 ${D}, ΔH = ${sgn5(-2*h2)} kJ`,`Add them. 2 ${C} cancels: ${sgn5(2*h1)} + (${sgn5(-2*h2)}) = <b>${sgn5(2*h1-2*h2)} kJ</b>`]};},
+];
+const HESS_REAL5=[
+ {target:'2 NO₂ → N₂O₄',given:[['N₂ + 2 O₂ → 2 NO₂',66.4],['N₂ + 2 O₂ → N₂O₄',9.2]],ans:-57.2,wrongs:[[75.6,D5_FLIP]],steps:['Reverse reaction 1 so NO₂ is a reactant: 2 NO₂ → N₂ + 2 O₂, ΔH = −66.4 kJ','Keep reaction 2: N₂ + 2 O₂ → N₂O₄, ΔH = +9.2 kJ','Add them. N₂ and 2 O₂ cancel: −66.4 + 9.2 = <b>−57.2 kJ</b>']},
+ {target:'C(graphite) → C(diamond)',given:[['C(graphite) + O₂ → CO₂',-393.5],['C(diamond) + O₂ → CO₂',-395.4]],ans:1.9,wrongs:[[-788.9,D5_FLIP]],steps:['Keep reaction 1: C(graphite) + O₂ → CO₂, ΔH = −393.5 kJ','Reverse reaction 2 so diamond is a product: CO₂ → C(diamond) + O₂, ΔH = +395.4 kJ','Add them. O₂ and CO₂ cancel: −393.5 + 395.4 = <b>+1.9 kJ</b>']},
+ {target:'S + 3⁄2 O₂ → SO₃',given:[['S + O₂ → SO₂',-296.8],['2 SO₂ + O₂ → 2 SO₃',-197.8]],ans:-395.7,wrongs:[[-494.6,D5_MULT]],steps:['Keep reaction 1: S + O₂ → SO₂, ΔH = −296.8 kJ','Halve reaction 2 to match 1 SO₂: SO₂ + ½ O₂ → SO₃, ΔH = −98.9 kJ','Add them. SO₂ cancels: −296.8 + (−98.9) = <b>−395.7 kJ</b>']},
+ {target:'H₂O(l) → H₂O(g)',given:[['H₂ + ½ O₂ → H₂O(l)',-285.8],['H₂ + ½ O₂ → H₂O(g)',-241.8]],ans:44.0,wrongs:[[-527.6,D5_FLIP]],steps:['Reverse reaction 1 so H₂O(l) is a reactant: H₂O(l) → H₂ + ½ O₂, ΔH = +285.8 kJ','Keep reaction 2: H₂ + ½ O₂ → H₂O(g), ΔH = −241.8 kJ','Add them. H₂ and ½ O₂ cancel: 285.8 + (−241.8) = <b>+44.0 kJ</b>']},
+ {target:'NO + ½ O₂ → NO₂',given:[['½ N₂ + ½ O₂ → NO',90.3],['½ N₂ + O₂ → NO₂',33.2]],ans:-57.1,wrongs:[[123.5,D5_FLIP]],steps:['Reverse reaction 1 so NO is a reactant: NO → ½ N₂ + ½ O₂, ΔH = −90.3 kJ','Keep reaction 2: ½ N₂ + O₂ → NO₂, ΔH = +33.2 kJ','Add them. ½ N₂ cancels and ½ O₂ is left on the reactant side: −90.3 + 33.2 = <b>−57.1 kJ</b>']},
+ {target:'CO + ½ O₂ → CO₂',given:[['2 C + O₂ → 2 CO',-221.0],['C + O₂ → CO₂',-393.5]],ans:-283.0,wrongs:[[-172.5,D5_MULT],[-504.0,D5_FLIP],[-614.5,D5_FLIP]],steps:['Reverse and halve reaction 1 so 1 CO is a reactant: CO → C + ½ O₂, ΔH = +110.5 kJ','Keep reaction 2: C + O₂ → CO₂, ΔH = −393.5 kJ','Add them. C cancels and ½ O₂ is left on the reactant side: 110.5 + (−393.5) = <b>−283.0 kJ</b>']},
+ {target:'2 C + H₂ → C₂H₂',given:[['C + O₂ → CO₂',-393.5],['H₂ + ½ O₂ → H₂O',-285.8],['2 C₂H₂ + 5 O₂ → 4 CO₂ + 2 H₂O',-2598.8]],ans:226.6,wrongs:[[-2372.2,D5_FLIP],[620.1,D5_MULT]],steps:['Double reaction 1 to get 2 C: 2 C + 2 O₂ → 2 CO₂, ΔH = −787.0 kJ','Keep reaction 2: H₂ + ½ O₂ → H₂O, ΔH = −285.8 kJ','Reverse and halve reaction 3 so 1 C₂H₂ is a product: 2 CO₂ + H₂O → C₂H₂ + 5⁄2 O₂, ΔH = +1299.4 kJ','Add them. CO₂, H₂O and O₂ cancel: −787.0 + (−285.8) + 1299.4 = <b>+226.6 kJ</b>']},
+];
+const HESS_GEN5={
+ abs(){let o;do{o=rnd(HESS_T5)();}while(Math.abs(o.ans)<5);return hessQ5(o);},
+ real(){return hessQ5(rnd(HESS_REAL5));},
+ manip(){const [A,B,C]=HL5(),h=rh5()*2,op=rnd(['rev','dbl','revdbl','half']),fw=`2 ${A} + ${B} → 2 ${C}`;
+  const T={rev:[`2 ${C} → 2 ${A} + ${B}`,-h,'It is reversed, so the sign flips'],dbl:[`4 ${A} + 2 ${B} → 4 ${C}`,2*h,'Every coefficient is doubled, so ΔH doubles'],revdbl:[`4 ${C} → 4 ${A} + 2 ${B}`,-2*h,'It is reversed and doubled, so the sign flips and the size doubles'],half:[`${A} + ½ ${B} → ${C}`,h/2,'Every coefficient is halved, so ΔH is halved']}[op];
+  return {type:'Manipulating a reaction',ask:'What is ΔH for the second reaction?',prompt:hessP5(T[0],[[fw,h]]),fields:sfield5('ΔH (kJ)'),check:v=>({...sQ5(v,T[1],[[h,op==='rev'?D5_FLIP:D5_MULT],[2*h,D5_FLIP],[h/2,D5_FLIP]]),why:`<p>${T[2]}: ΔH = <b>${sgn5(T[1])} kJ</b>.</p>`})};},
+ concept(){return bankQ(rnd(HESS_BANK5));}
+};
+const HESS_BANK5=[
+ {q:"Why does Hess's Law work?",a:'ΔH depends only on the starting and ending substances, not the path between them',d:['Every reaction has the same ΔH','Heat is created when reactions are added','Catalysts cancel out of the equations'],why:'Enthalpy is a state function. Any route from the same reactants to the same products has the same total ΔH.'},
+ {q:'You reverse a reaction with ΔH = −150 kJ and then triple it. What is the new ΔH?',a:'+450 kJ',d:['−450 kJ','+150 kJ','−50 kJ'],why:'Reversing flips the sign (+150 kJ). Tripling multiplies by 3 (+450 kJ).'},
+ {q:'When you add the manipulated reactions, what should cancel?',a:'Everything that is not in the target reaction',d:['Only the elements','Only the products','Nothing; all substances stay'],why:'A substance cancels when the same amount appears on both sides. If something is left over that is not in the target, a step still needs to be flipped or scaled.'},
+ {q:'The target has 2 mol of NH₃ as a product, and a given reaction has 1 mol of NH₃ as a reactant. What should you do to the given reaction?',a:'Reverse it and double it',d:['Double it only','Reverse it only','Halve it'],why:'NH₃ has to move to the product side (reverse) and match the coefficient of 2 (double). ΔH changes sign and doubles.'},
+];
+GEN.hess=()=>HESS_GEN5[wpick([[42,'abs'],[30,'real'],[16,'manip'],[12,'concept']])]();
+
+/* ---------- Lesson 3: bond energies ---------- */
+const BE5={'H−H':436,'Cl−Cl':243,'H−Cl':431,'Br−Br':193,'H−Br':366,'F−F':155,'H−F':567,'I−I':151,'H−I':299,'O=O':498,'O−H':463,'C−H':413,'C=O':799,'N≡N':945,'N−H':391,'C−Cl':328,'C−C':347,'C=C':614};
+const BE_RXN5=[
+ {eq:'H₂ + Cl₂ → 2 HCl',rev:'2 HCl → H₂ + Cl₂',br:[['H−H',1],['Cl−Cl',1]],fo:[['H−Cl',2]]},
+ {eq:'H₂ + Br₂ → 2 HBr',rev:'2 HBr → H₂ + Br₂',br:[['H−H',1],['Br−Br',1]],fo:[['H−Br',2]]},
+ {eq:'H₂ + F₂ → 2 HF',rev:'2 HF → H₂ + F₂',br:[['H−H',1],['F−F',1]],fo:[['H−F',2]]},
+ {eq:'H₂ + I₂ → 2 HI',rev:'2 HI → H₂ + I₂',br:[['H−H',1],['I−I',1]],fo:[['H−I',2]]},
+ {eq:'2 H₂ + O₂ → 2 H₂O',rev:'2 H₂O → 2 H₂ + O₂',br:[['H−H',2],['O=O',1]],fo:[['O−H',4]],note:'Each H₂O has 2 O−H bonds, and O₂ has one O=O double bond.'},
+ {eq:'CH₄ + 2 O₂ → CO₂ + 2 H₂O',br:[['C−H',4],['O=O',2]],fo:[['C=O',2],['O−H',4]],note:'CH₄ has 4 C−H bonds, CO₂ has 2 C=O bonds, and each H₂O has 2 O−H bonds.'},
+ {eq:'N₂ + 3 H₂ → 2 NH₃',rev:'2 NH₃ → N₂ + 3 H₂',br:[['N≡N',1],['H−H',3]],fo:[['N−H',6]],note:'N₂ has one N≡N triple bond, and each NH₃ has 3 N−H bonds.'},
+ {eq:'CH₄ + Cl₂ → CH₃Cl + HCl',br:[['C−H',1],['Cl−Cl',1]],fo:[['C−Cl',1],['H−Cl',1]],note:'Only one C−H bond breaks. The other three C−H bonds are unchanged.'},
+ {eq:'C₂H₄ + H₂ → C₂H₆',br:[['C=C',1],['H−H',1]],fo:[['C−C',1],['C−H',2]],note:'The C=C double bond becomes a C−C single bond, and two new C−H bonds form. The other four C−H bonds are unchanged.'},
+];
+const BE_BANK5=[
+ {q:'Which formula is used with bond energies?',a:'ΔH = Σ(bonds broken) − Σ(bonds formed)',d:['ΔH = Σ(bonds formed) − Σ(bonds broken)','ΔH = Σ(products) − Σ(reactants)','ΔH = −Q ÷ mol'],why:'Bond energies are the one calculation that runs reactants (broken) minus products (formed). B = Broken first.'},
+ {q:'Breaking a chemical bond is…',a:'always endothermic',d:['always exothermic','exothermic for strong bonds only','sometimes exothermic, sometimes endothermic'],why:'It always takes energy to pull bonded atoms apart. Forming a bond always releases energy.'},
+ {q:'In a reaction, the bonds formed are stronger in total than the bonds broken. The reaction is…',a:'exothermic',d:['endothermic','neither; ΔH is zero','impossible'],why:'More energy is released forming the new bonds than was spent breaking the old ones, so broken − formed is negative.'},
+ {q:'For 2 H₂ + O₂ → 2 H₂O, how many O−H bonds form?',a:'4',d:['2','1','3'],why:'Each H₂O has 2 O−H bonds, and the coefficient is 2, so 2 × 2 = 4.'},
+ {q:'For CH₄ + 2 O₂ → CO₂ + 2 H₂O, how many O=O bonds break?',a:'2',d:['1','4','8'],why:'Each O₂ has one O=O double bond, and the coefficient is 2.'},
+];
+function beQ5(){const r=rnd(BE_RXN5),flip=r.rev&&Math.random()<.3,br=flip?r.fo:r.br,fo=flip?r.br:r.fo,eq=flip?r.rev:r.eq;
+  const tot=a=>a.reduce((s,[b,n])=>s+n*BE5[b],0),one=a=>a.reduce((s,[b])=>s+BE5[b],0),B=tot(br),F=tot(fo),ans=B-F,used=[...new Set([...br,...fo].map(x=>x[0]))];
+  const line=a=>a.map(([b,n])=>n>1?`${n}(${BE5[b]})`:`${BE5[b]}`).join(' + '),names=a=>a.map(([b,n])=>`${n} ${b}`).join(', ');
+  return {type:'Bond energies',ask:'Use the bond energies to estimate ΔH for the reaction.',prompt:big5(eq)+chips5(used.map(b=>[b,BE5[b]+' kJ/mol']))+(r.note?`<span class="sub-line">${r.note}</span>`:''),fields:sfield5('ΔH (kJ)'),
+   check:v=>({...sQ5(v,ans,[[one(br)-one(fo),'<b>Count every bond.</b> Multiply each bond energy by how many of that bond break or form, including the coefficients.'],[one(fo)-one(br),'<b>Count every bond.</b> Multiply each bond energy by how many of that bond break or form, and remember it is broken − formed.']],'<b>Broken minus formed.</b> Bond energies are the one calculation that goes reactants − products: ΔH = Σ broken − Σ formed.'),
+    why:ol5([`Bonds broken (reactants): ${names(br)} = ${line(br)} = ${B} kJ`,`Bonds formed (products): ${names(fo)} = ${line(fo)} = ${F} kJ`,`ΔH = broken − formed = ${B} − ${F} = <b>${sg5(ans,0)} kJ</b>`])})};}
+const BE_GEN5={rxn:beQ5,tot:()=>EE_GEN5.bonds(),concept(){return bankQ(rnd(BE_BANK5));}};
+GEN.bonds=()=>BE_GEN5[wpick([[68,'rxn'],[14,'tot'],[18,'concept']])]();
+
+/* ---------- Lesson 4: heats of formation ---------- */
+const D5_HFSIGN='<b>Final minus first.</b> With ΔH<sub>f</sub> values it is products − reactants. Watch for subtracting a negative.';
+const hfTerm5=(a,i,d)=>a.map(([c,k])=>(i===0&&isEl5(k))?(c>1?`${c}(0)`:'0'):(c>1?`${c}(${fd5(TD5[k][i],d)})`:`(${fd5(TD5[k][i],d)})`)).join(' + ');
+function hfQ5(){const r=rnd(TRX5),dh=trxDH5(r),cmp=[...r.R,...r.P].filter(([,k])=>!isEl5(k)),P=tsum5(r.P,0),R=tsum5(r.R,0),nocoef=r.P.reduce((s,[,k])=>s+TD5[k][0],0)-r.R.reduce((s,[,k])=>s+TD5[k][0],0),hasEl=[...r.R,...r.P].some(([,k])=>isEl5(k));
+  return {type:'ΔH from heats of formation',ask:'Calculate ΔH for the reaction from the heats of formation.',prompt:big5(trxH5(r))+chips5(cmp.map(([,k])=>[spH5(k),fd5(TD5[k][0],1)+' kJ/mol'])),fields:sfield5('ΔH of the reaction (kJ)'),
+   check:v=>({...sQ5(v,dh,[[nocoef,'<b>Use the coefficients.</b> Multiply each ΔH<sub>f</sub> by the coefficient in front of that substance.']],D5_HFSIGN),
+    why:ol5([`Products: ${hfTerm5(r.P,0,1)} = ${fd5(P,1)} kJ`,`Reactants: ${hfTerm5(r.R,0,1)} = ${fd5(R,1)} kJ${hasEl?' (elements in their standard states are 0)':''}`,`ΔH = products − reactants = ${fd5(P,1)} − (${fd5(R,1)}) = <b>${sg5(dh,1)} kJ</b>`])})};}
+function hfBack5(){for(let t=0;t<200;t++){const r=rnd(TRX5),dh=trxDH5(r),cands=[...r.R.map(x=>[x,-1]),...r.P.map(x=>[x,1])].filter(([[,k]])=>!isEl5(k));if(cands.length<2)continue;
+   const [[c,k],sg]=rnd(cands),x=TD5[k][0],Pk=r.P.filter(([,kk])=>kk!==k),Rk=r.R.filter(([,kk])=>kk!==k),Ps=tsum5(Pk,0),Rs=tsum5(Rk,0),cx=c>1?`${c}x`:'x';
+   const nz=a=>a.some(([,kk])=>!isEl5(kk)),pT=(sg>0?[nz(Pk)?fd5(Ps,1):'',cx]:[nz(Pk)?fd5(Ps,1):'0']).filter(Boolean).join(' + '),rT=(sg<0?[nz(Rk)?fd5(Rs,1):'',cx]:[nz(Rk)?fd5(Rs,1):'0']).filter(Boolean).join(' + ');
+   return {type:'Solving for a ΔHf',ask:`The reaction has ΔH = ${sg5(dh,1)} kJ. Find the heat of formation of ${spH5(k)}.`,prompt:big5(trxH5(r))+chips5([...r.R,...r.P].filter(([,kk])=>!isEl5(kk)).map(([,kk])=>[spH5(kk),kk===k?'?':fd5(TD5[kk][0],1)+' kJ/mol'])),fields:sfield5(`ΔH<sub>f</sub> of ${spH5(k)} (kJ/mol)`),
+    check:v=>({...sQ5(v,x,[c>1?[x*c,'<b>Divide by the coefficient.</b> ΔH<sub>f</sub> is for 1 mol, and the equation has '+c+' mol.']:null]),
+     why:ol5([`Let x = ΔH<sub>f</sub> of ${spH5(k)}. Elements are 0.`,`ΔH = products − reactants: ${fd5(dh,1)} = (${pT}) − (${rT})`,`${cx} = ${fd5(sg*c*x,1)}${c>1?`, so x = ${fd5(sg*c*x,1)} ÷ ${c}`:''}`,`ΔH<sub>f</sub> = <b>${sg5(x,1)} kJ/mol</b>`].map((s,i)=>i===2&&sg<0?`−${cx} = ${fd5(-c*x,1)}, so x = ${fd5(x,1)}`:s))})};}
+  return hfQ5();}
+const HF_FORM5=[
+ {ok:'C(s) + 2 H₂(g) → CH₄(g)',bad:[['2 H₂(g) + O₂(g) → 2 H₂O(l)','it makes 2 mol of product, not 1'],['CO(g) + ½ O₂(g) → CO₂(g)','it starts from CO, which is a compound'],['CH₄(g) → C(s) + 2 H₂(g)','it breaks the compound apart instead of forming it']]},
+ {ok:'H₂(g) + ½ O₂(g) → H₂O(l)',bad:[['2 H₂(g) + O₂(g) → 2 H₂O(l)','it makes 2 mol of product, not 1'],['H₂O(g) → H₂O(l)','it starts from a compound'],['2 H(g) + O(g) → H₂O(l)','single H and O atoms are not the standard states; the elements are H₂ and O₂']]},
+ {ok:'½ N₂(g) + 3⁄2 H₂(g) → NH₃(g)',bad:[['N₂(g) + 3 H₂(g) → 2 NH₃(g)','it makes 2 mol of product, not 1'],['NH₃(g) + HCl(g) → NH₄Cl(s)','it starts from compounds'],['N(g) + 3 H(g) → NH₃(g)','single N and H atoms are not the standard states; the elements are N₂ and H₂']]},
+ {ok:'C(s) + O₂(g) → CO₂(g)',bad:[['CO(g) + ½ O₂(g) → CO₂(g)','it starts from CO, which is a compound'],['2 C(s) + 2 O₂(g) → 2 CO₂(g)','it makes 2 mol of product, not 1'],['CaCO₃(s) → CaO(s) + CO₂(g)','it starts from a compound']]},
+ {ok:'Mg(s) + ½ O₂(g) → MgO(s)',bad:[['2 Mg(s) + O₂(g) → 2 MgO(s)','it makes 2 mol of product, not 1'],['MgO(s) + 2 HCl(aq) → MgCl₂(aq) + H₂O(l)','it starts from compounds'],['Mg(s) + 2 HCl(aq) → MgCl₂(aq) + H₂(g)','HCl is a compound, not an element']]},
+ {ok:'½ H₂(g) + ½ Cl₂(g) → HCl(g)',bad:[['H₂(g) + Cl₂(g) → 2 HCl(g)','it makes 2 mol of product, not 1'],['H(g) + Cl(g) → HCl(g)','single atoms are not the standard states; the elements are H₂ and Cl₂'],['HCl(g) → HCl(aq)','it starts from a compound']]},
+];
+const HF_BANK5=[
+ {q:'What is ΔH<sub>f</sub> of O₂(g)?',a:'0 kJ/mol',d:['−393.5 kJ/mol','+498 kJ/mol','It depends on the reaction'],why:'An element in its standard state has ΔH<sub>f</sub> = 0, because forming it from itself takes no reaction.'},
+ {q:'Which formula is used with ΔH<sub>f</sub> values?',a:'ΔH = Σ(products) − Σ(reactants)',d:['ΔH = Σ(reactants) − Σ(products)','ΔH = Σ(broken) − Σ(formed)','ΔH = −Q ÷ mol'],why:'F = Final first. Formation values go products − reactants, the opposite order from bond energies.'},
+ {q:'ΔH<sub>f</sub> of H₂O(l) is −285.8 kJ/mol and of H₂O(g) is −241.8 kJ/mol. Why are they different?',a:'The phase matters, so always match the phase in the equation',d:['One of them is a typo','Liquids always have ΔH<sub>f</sub> = 0','Gases cannot be formed from elements'],why:'Turning liquid water into steam takes 44 kJ/mol, so the two phases have different heats of formation.'},
+ {q:'How is ΔH<sub>f</sub> different from ΔH?',a:'ΔH<sub>f</sub> is the ΔH of one specific reaction: forming 1 mol of a compound from its elements',d:['They are the same thing','ΔH<sub>f</sub> is always positive','ΔH is only for elements'],why:'ΔH is for any reaction. ΔH<sub>f</sub> values are the inputs you look up in a table to calculate a reaction\'s ΔH.'},
+ {q:'Which of these has ΔH<sub>f</sub> = 0?',a:'N₂(g)',d:['NH₃(g)','NO(g)','H₂O(l)'],why:'Only elements in their standard states are zero. NH₃, NO and H₂O are compounds.'},
+];
+const HF_GEN5={calc:hfQ5,back:hfBack5,
+ form(){const s=rnd(HF_FORM5),all=shuf([[s.ok,''],...s.bad]);return mc5('Formation reactions','Which equation is a formation reaction, the kind whose ΔH is a ΔH<sub>f</sub>?','',all.map(x=>x[0]),all.findIndex(x=>x[0]===s.ok),`<p><b>${s.ok}</b> makes exactly 1 mol of a compound from its elements in their standard states.</p><ul>${s.bad.map(([e,w])=>`<li>${e}: ${w}.</li>`).join('')}</ul>`);},
+ concept(){return bankQ(rnd(HF_BANK5));}};
+GEN.hform=()=>HF_GEN5[wpick([[52,'calc'],[18,'back'],[14,'form'],[16,'concept']])]();
+
+/* ---------- Lesson 5: heat stoichiometry ---------- */
+const TH_EQ5=[
+ {eq:'2 H₂(g) + O₂(g) → 2 H₂O(g)',dh:-483.6,sp:[['H2',2,0],['O2',1,0],['H2O',2,1]]},
+ {eq:'CH₄(g) + 2 O₂(g) → CO₂(g) + 2 H₂O(l)',dh:-890,sp:[['CH4',1,0],['O2',2,0],['CO2',1,1],['H2O',2,1]]},
+ {eq:'C₃H₈(g) + 5 O₂(g) → 3 CO₂(g) + 4 H₂O(l)',dh:-2220,sp:[['C3H8',1,0],['O2',5,0],['CO2',3,1],['H2O',4,1]]},
+ {eq:'2 SO₂(g) + O₂(g) → 2 SO₃(g)',dh:-197.8,sp:[['SO2',2,0],['O2',1,0],['SO3',2,1]]},
+ {eq:'N₂(g) + O₂(g) → 2 NO(g)',dh:180.6,sp:[['N2',1,0],['O2',1,0],['NO',2,1]]},
+ {eq:'CaCO₃(s) → CaO(s) + CO₂(g)',dh:178.3,sp:[['CaCO3',1,0],['CaO',1,1],['CO2',1,1]]},
+ {eq:'2 C₂H₂(g) + 5 O₂(g) → 4 CO₂(g) + 2 H₂O(l)',dh:-2599,sp:[['C2H2',2,0],['O2',5,0],['CO2',4,1]]},
+ {eq:'4 Al(s) + 3 O₂(g) → 2 Al₂O₃(s)',dh:-3351,sp:[['Al',4,0],['O2',3,0],['Al2O3',2,1]]},
+ {eq:'2 H₂O₂(l) → 2 H₂O(l) + O₂(g)',dh:-196.0,sp:[['H2O2',2,0],['O2',1,1]]},
+ {eq:'2 Mg(s) + O₂(g) → 2 MgO(s)',dh:-1203,sp:[['Mg',2,0],['O2',1,0],['MgO',2,1]]},
+ {eq:'2 H₂O(l) → 2 H₂(g) + O₂(g)',dh:571.6,sp:[['H2O',2,0],['H2',2,1],['O2',1,1]]},
+ {eq:'2 CO(g) + O₂(g) → 2 CO₂(g)',dh:-566.0,sp:[['CO',2,0],['O2',1,0],['CO2',2,1]]},
+ {eq:'4 Fe(s) + 3 O₂(g) → 2 Fe₂O₃(s)',dh:-1648,sp:[['Fe',4,0],['O2',3,0],['Fe2O3',2,1]]},
+ {eq:'2 CH₃OH(l) + 3 O₂(g) → 2 CO₂(g) + 4 H₂O(l)',dh:-1453,sp:[['CH3OH',2,0],['O2',3,0],['CO2',2,1]]},
+];
+const m15=x=>{const r=Math.round(x*10)/10;return fd5(r,r%1?1:0);};
+const thSub5=e=>`<span class="sub-line">ΔH = ${sgn5(e.dh)} kJ</span>`;
+const D5_PERCOEF='<b>Divide by the coefficient.</b> The ΔH belongs to the whole equation as written, so it is the heat per that many moles of this substance.';
+function heatQ5(mode){const e=rnd(TH_EQ5),H=Math.abs(e.dh),word=e.dh<0?'released':'absorbed';
+  if(mode==='kj2g'){const [f,c]=rnd(e.sp.filter(x=>!x[2])),M=MM(f),per=H/c,X=q3(per*(0.1+Math.random()*3.5)),n=X/per,ans=n*M;
+   return {type:'Heat → grams',ask:`How many grams of ${fx(f)} must react for ${X} kJ of heat to be ${word}?`,prompt:big5(e.eq)+thSub5(e),fields:nfield(`Mass of ${fx(f)} (g)`,'g'),
+    check:v=>({...aQ5(v,ans,[c>1?[X/H*M,D5_PERCOEF]:null,[n,'<b>One more step.</b> That is the number of moles. Multiply by the molar mass to get grams.'],[X*per,'<b>Go the other way.</b> You are given kJ, so divide by the kJ per mole to get moles.']]),
+     why:ol5([`${m15(H)} kJ goes with ${c} mol of ${fx(f)}${c>1?`, which is ${m15(per)} kJ per mole`:''}.`,`${X} kJ × (${c} mol ${fx(f)} ÷ ${m15(H)} kJ) = ${g3(n)} mol ${fx(f)}`,`${g3(n)} mol × ${mm2(f)} g/mol = <b>${g3(ans)} g ${fx(f)}</b>`])})};}
+  const [f,c,isP]=rnd(e.sp),M=MM(f),per=H/c,gm=mode==='g2kj',x=gm?rAmt(1.5,60):rAmt(0.15,6),n=gm?x/M:x,ans=n*per;
+  return {type:gm?'Grams → heat':'Moles → heat',ask:`How much heat is ${word} when ${x} ${gm?'g':'mol'} of ${fx(f)} ${isP?'forms':'reacts'}?`,prompt:big5(e.eq)+thSub5(e),fields:nfield(`Heat ${word} (kJ)`,'kJ'),
+   check:v=>({...aQ5(v,ans,[c>1?[n*H,D5_PERCOEF]:null,c>1?[n*H*c,D5_PERCOEF]:null,gm?[x*per,'<b>Convert grams to moles first.</b> The ΔH is per mole, not per gram.']:null,gm?[x*H,'<b>Convert grams to moles first,</b> then use the coefficient of this substance.']:null,gm?[n,'<b>One more step.</b> That is the number of moles. Multiply by the kJ per mole.']:null]),
+    why:ol5([gm?`${x} g ÷ ${mm2(f)} g/mol = ${g3(n)} mol ${fx(f)}`:null,`${g3(n)} mol ${fx(f)} × (${m15(H)} kJ ÷ ${c} mol ${fx(f)}) = <b>${k35(ans)} kJ ${word}</b>`])})};}
+const TH_BANK5=[
+ {q:'2 H₂ + O₂ → 2 H₂O has ΔH = −483.6 kJ. How much heat is released per mole of O₂ that reacts?',a:'483.6 kJ',d:['241.8 kJ','967.2 kJ','161.2 kJ'],why:'The equation as written uses 1 mol of O₂, so the whole 483.6 kJ goes with 1 mol of O₂.'},
+ {q:'2 H₂ + O₂ → 2 H₂O has ΔH = −483.6 kJ. How much heat is released per mole of H₂ that reacts?',a:'241.8 kJ',d:['483.6 kJ','967.2 kJ','120.9 kJ'],why:'483.6 kJ goes with 2 mol of H₂, so it is 483.6 ÷ 2 = 241.8 kJ per mole of H₂.'},
+ {q:'For 2 H₂ + O₂ → 2 H₂O, ΔH = −483.6 kJ, the statements "483.6 kJ per 2 mol H₂", "per 1 mol O₂", and "per 2 mol H₂O" describe…',a:'the same single event, written three ways',d:['three separate amounts of heat that add up','heat for H₂ only','three different reactions'],why:'One run of the balanced equation uses 2 mol H₂ and 1 mol O₂, makes 2 mol H₂O, and releases 483.6 kJ once.'},
+ {q:'What is the road map for a heat stoichiometry problem that starts with grams?',a:'grams → moles → kJ',d:['grams → kJ → moles','kJ → grams → moles','grams → kJ directly, using the coefficient'],why:'Convert to moles with the molar mass, then use the ΔH and that substance\'s coefficient as a conversion factor.'},
+];
+const TH_GEN5={g2kj(){return heatQ5('g2kj');},m2kj(){return heatQ5('m2kj');},kj2g(){return heatQ5('kj2g');},concept(){return bankQ(rnd(TH_BANK5));}};
+GEN.heatst=()=>TH_GEN5[wpick([[48,'g2kj'],[16,'m2kj'],[22,'kj2g'],[14,'concept']])]();
+
+/* ---------- Lesson 6: entropy sign ---------- */
+const ENT_PAIR5=['<b>ΔS is positive</b><span class="sub">more disorder</span>','<b>ΔS is negative</b><span class="sub">more order</span>'];
+const ENT_BANK5=[
+ ['H₂O(g) → H₂O(l)',-1,'Gas → liquid. The molecules lose freedom to move, so entropy drops.'],
+ ['2 H₂O₂(l) → 2 H₂O(l) + O₂(g)',1,'0 mol of gas becomes 1 mol of gas. Making gas always raises entropy.'],
+ ['C₃H₈(g) + 5 O₂(g) → 3 CO₂(g) + 4 H₂O(g)',1,'6 mol of gas become 7 mol of gas.'],
+ ['2 SO₂(g) + O₂(g) → 2 SO₃(g)',-1,'3 mol of gas become 2 mol of gas.'],
+ ['KNO₃(s) → K⁺(aq) + NO₃⁻(aq)',1,'An ordered solid breaks up into ions spread through the solution.'],
+ ['N₂(g) + 2 H₂(g) → N₂H₄(l)',-1,'3 mol of gas become a liquid, with no gas left.'],
+ ['N₂(g) + 3 H₂(g) → 2 NH₃(g)',-1,'4 mol of gas become 2 mol of gas.'],
+ ['CaCO₃(s) → CaO(s) + CO₂(g)',1,'A solid produces 1 mol of gas.'],
+ ['2 NO₂(g) → N₂O₄(g)',-1,'2 mol of gas become 1 mol of gas.'],
+ ['N₂O₄(g) → 2 NO₂(g)',1,'1 mol of gas becomes 2 mol of gas.'],
+ ['H₂O(s) → H₂O(l)',1,'Solid → liquid moves toward gas on the phase ladder, so the molecules gain freedom.'],
+ ['H₂O(l) → H₂O(s)',-1,'Liquid → solid. The molecules lock into an ordered crystal.'],
+ ['CO₂(s) → CO₂(g)',1,'Solid → gas is the biggest jump in freedom there is.'],
+ ['I₂(g) → I₂(s)',-1,'Gas → solid. The molecules go from flying freely to fixed positions.'],
+ ['Br₂(l) → Br₂(g)',1,'Liquid → gas.'],
+ ['NaCl(s) → Na⁺(aq) + Cl⁻(aq)',1,'A solid dissolves into ions that spread through the solution.'],
+ ['Ag⁺(aq) + Cl⁻(aq) → AgCl(s)',-1,'Free ions in solution come together into an ordered solid.'],
+ ['2 H₂(g) + O₂(g) → 2 H₂O(l)',-1,'3 mol of gas become a liquid, with no gas left.'],
+ ['2 KClO₃(s) → 2 KCl(s) + 3 O₂(g)',1,'A solid produces 3 mol of gas.'],
+ ['NH₄Cl(s) → NH₃(g) + HCl(g)',1,'A solid becomes 2 mol of gas.'],
+ ['NH₃(g) + HCl(g) → NH₄Cl(s)',-1,'2 mol of gas become a solid.'],
+ ['CO(g) + 2 H₂(g) → CH₃OH(l)',-1,'3 mol of gas become a liquid.'],
+ ['2 H₂O(l) → 2 H₂(g) + O₂(g)',1,'A liquid produces 3 mol of gas.'],
+ ['4 Fe(s) + 3 O₂(g) → 2 Fe₂O₃(s)',-1,'3 mol of gas are used up and only a solid is left.'],
+ ['Mg(s) + 2 HCl(aq) → MgCl₂(aq) + H₂(g)',1,'0 mol of gas becomes 1 mol of gas.'],
+ ['C₂H₄(g) + H₂(g) → C₂H₆(g)',-1,'2 mol of gas become 1 mol of gas.'],
+ ['CCl₄(g) → C(s) + 2 Cl₂(g)',1,'1 mol of gas becomes 2 mol of gas. The gas count beats the fact that a solid also forms.'],
+ ['2 C₂H₆(g) + 7 O₂(g) → 4 CO₂(g) + 6 H₂O(g)',1,'9 mol of gas become 10 mol of gas.'],
+ ['Water vapor condenses on a cold window.',-1,'Gas → liquid. The water molecules lose freedom to move.'],
+ ['Sugar dissolves in a cup of tea.',1,'An ordered solid breaks up and its particles spread through the liquid.'],
+ ['A puddle evaporates.',1,'Liquid → gas.'],
+ ['Frost forms on a window straight from water vapor.',-1,'Gas → solid (deposition).'],
+];
+const ENT_CMP5=[['1 mol of H₂O(g)','1 mol of H₂O(l)','Gas particles are far freer to move than liquid particles.'],['1 mol of NaCl(aq)','1 mol of NaCl(s)','Dissolved ions are spread through the solution; the solid is an ordered crystal.'],['1 mol of C₃H₈(g)','1 mol of CH₄(g)','Bigger, more complex molecules have more ways to move, bend and vibrate.'],['2 mol of O₂(g)','1 mol of O₂(g)','More particles means more ways to arrange them.'],['1 mol of H₂O(l)','1 mol of H₂O(s)','Liquid molecules can slide past each other; in ice they are locked in place.'],['1 mol of CO₂(g)','1 mol of CO₂(s)','Gas is the most disordered phase and solid is the least.'],['1 mol of Br₂(g)','1 mol of Br₂(l)','Gas particles are far freer to move than liquid particles.'],['1 mol of SO₃(g)','1 mol of SO₂(g)','SO₃ has more atoms, so the molecule is more complex and has more ways to move.']];
+const ENT_GEN5={
+ bank(){const [e,s,why]=rnd(ENT_BANK5);return mc5('Sign of ΔS','Predict the sign of ΔS for the system.',/→/.test(e)?big5(e):`<span class="sub-line" style="font-size:1.15rem;color:var(--ink)">${e}</span>`,ENT_PAIR5,s>0?0:1,why,'pair');},
+ gas(){let a,b,c,d,nR,nP;do{a=rint(1,3);b=rint(0,3);c=rint(1,4);d=Math.random()<.4?rint(1,2):0;nR=a+b;nP=c+d;}while(nR===nP);const [A,B,C,D]=HL5(),t=(n,x)=>n?`${kf(n)}${x}(g)`:'';
+  const eq=[t(a,A),t(b,B)].filter(Boolean).join(' + ')+' → '+[t(c,C),t(d,D)].filter(Boolean).join(' + ');
+  return mc5('Counting moles of gas','Predict the sign of ΔS for the system.',big5(eq),ENT_PAIR5,nP>nR?0:1,`${nR} mol of gas become${nR===1?'s':''} ${nP} mol of gas. ${nP>nR?'More gas means more disorder, so ΔS is positive.':'Less gas means less disorder, so ΔS is negative.'}`,'pair');},
+ cmp(){const [hi,lo,why]=rnd(ENT_CMP5),{choices,correct}=mcFrom(hi,[lo]);return mc5('Comparing entropy','Which has more entropy?','',choices,correct,why,'pair');},
+ concept(){return bankQ(rnd(ENT_CONC5));}
+};
+const ENT_CONC5=[
+ {q:'When you predict the sign of ΔS, what do you check first?',a:'Whether the moles of gas change',d:['Whether the reaction is exothermic','Whether a solid dissolves','The number of elements involved'],why:'A change in the moles of gas beats everything else. After that, look at phase changes, then at solids dissolving into ions.'},
+ {q:'A positive ΔS means the system became…',a:'more disordered, with particles freer to spread out',d:['more organized','colder','lower in energy'],why:'Entropy measures disorder, or how much freedom the particles have to move and spread out.'},
+ {q:'A problem says "ΔS = −120 J/K" with no label. Whose entropy is it?',a:"The system's",d:["The surroundings'","The universe's",'It cannot be known'],why:'ΔS with no label always means ΔS of the system.'},
+ {q:'Rank the phases from lowest entropy to highest.',a:'solid, liquid, gas',d:['gas, liquid, solid','liquid, solid, gas','solid, gas, liquid'],why:'Particles in a solid are fixed in place, in a liquid they slide around, and in a gas they fly freely.'},
+];
+GEN.entropy=()=>ENT_GEN5[wpick([[56,'bank'],[18,'gas'],[14,'cmp'],[12,'concept']])]();
+
+/* ---------- Lesson 7: universe & spontaneity ---------- */
+const SP_CH5=['ΔS<sub>sys</sub> +, ΔS<sub>surr</sub> + · always spontaneous','ΔS<sub>sys</sub> −, ΔS<sub>surr</sub> − · never spontaneous','ΔS<sub>sys</sub> +, ΔS<sub>surr</sub> − · depends on temperature','ΔS<sub>sys</sub> −, ΔS<sub>surr</sub> + · depends on temperature'];
+const spIdx5=(sys,exo)=>sys>0?(exo?0:2):(exo?3:1);
+const spWhy5=(sysWhy,sys,exo)=>ol5([`ΔS<sub>sys</sub> is <b>${sys>0?'positive':'negative'}</b>: ${sysWhy}`,`The reaction is ${exo?'exothermic, so it heats the surroundings':'endothermic, so it cools the surroundings'}: ΔS<sub>surr</sub> is <b>${exo?'positive':'negative'}</b>.`,sys>0&&exo?'Both are positive, so ΔS<sub>univ</sub> is always positive: <b>always spontaneous</b>.':sys<0&&!exo?'Both are negative, so ΔS<sub>univ</sub> is always negative: <b>never spontaneous</b>.':'The signs are mixed, so it comes down to which one is bigger: <b>it depends on temperature</b>.']);
+const SP_TRX5=TRX5.filter(r=>{const d=gasN5(r.P)-gasN5(r.R);return d!==0&&Math.sign(d)===Math.sign(trxDS5(r));});
+const SP_PHASE5=[['H₂O(s) → H₂O(l)',1,0,'solid → liquid gives the molecules more freedom.'],['H₂O(l) → H₂O(s)',-1,1,'liquid → solid locks the molecules in place.'],['H₂O(l) → H₂O(g)',1,0,'liquid → gas.'],['H₂O(g) → H₂O(l)',-1,1,'gas → liquid.'],['CO₂(s) → CO₂(g)',1,0,'solid → gas.']];
+const SP_BANK5=[
+ {q:'What does "spontaneous" mean?',a:'The process happens on its own, without energy being fed in continuously',d:['The process happens quickly','The process is exothermic','The process needs no activation energy at all'],why:'Spontaneous says nothing about speed. Rusting is spontaneous and slow. A one-time spark to get started is allowed.'},
+ {q:'Paper needs a match to start burning. Is burning paper spontaneous?',a:'Yes. A starting spark is allowed; it keeps going on its own',d:['No, because it needs a match','No, because it is fast','Only at low temperatures'],why:'Spontaneous means no ongoing outside energy. Once lit, the paper keeps burning without help.'},
+ {q:'A reaction is spontaneous in the forward direction at some temperature. At that temperature, the reverse reaction is…',a:'not spontaneous',d:['also spontaneous','spontaneous but slower','impossible at any temperature'],why:'If one direction is spontaneous under some conditions, the reverse is not under those same conditions. A different temperature can change the answer.'},
+ {q:'According to the 2nd Law, a process is spontaneous when…',a:'ΔS<sub>univ</sub> is greater than 0',d:['ΔS<sub>sys</sub> is greater than 0','ΔH is less than 0','ΔS<sub>surr</sub> is less than 0'],why:'ΔS<sub>univ</sub> = ΔS<sub>sys</sub> + ΔS<sub>surr</sub>. The system\'s entropy can drop as long as the surroundings gain more.'},
+ {q:'Why does an exothermic reaction make ΔS<sub>surr</sub> positive?',a:'The heat it releases makes the particles in the surroundings move more',d:['It makes more moles of gas','It cools the surroundings','It always forms a solid'],why:'Heating the surroundings makes them more disordered. ΔS<sub>surr</sub> always has the opposite sign of ΔH.'},
+ {q:'Ice melts on a counter but not in a freezer. What does that show?',a:'When the two ΔS terms have opposite signs, temperature decides',d:['Melting is exothermic','ΔS<sub>sys</sub> is negative for melting','Spontaneous processes are always fast'],why:'Melting has ΔS<sub>sys</sub> + and ΔS<sub>surr</sub> −. Which one wins depends on the temperature.'},
+ {q:'Rusting takes years. Is it spontaneous?',a:'Yes. Spontaneous does not mean fast',d:['No, it is too slow','Only if heated','No, because it needs oxygen'],why:'Spontaneity is about whether a process goes on its own, not about how quickly.'},
+];
+const SP_GEN5={
+ rxn(){const r=rnd(SP_TRX5),dh=trxDH5(r),nR=gasN5(r.R),nP=gasN5(r.P),sys=Math.sign(nP-nR),exo=dh<0;
+  return mc5('System, surroundings, verdict','Give the sign of ΔS<sub>sys</sub>, the sign of ΔS<sub>surr</sub>, and the verdict.',big5(trxH5(r))+`<span class="sub-line">ΔH = ${sg5(dh,1)} kJ</span>`,SP_CH5,spIdx5(sys,exo),spWhy5(`${nR} mol of gas → ${nP} mol of gas.`,sys,exo));},
+ abs(){let a,b,c,d,nR,nP;do{a=rint(1,3);b=rint(0,3);c=rint(1,4);d=Math.random()<.4?rint(1,2):0;nR=a+b;nP=c+d;}while(nR===nP);const [A,B,C,D]=HL5(),t=(n,x)=>n?`${kf(n)}${x}(g)`:'',exo=Math.random()<.5;
+  const L=[t(a,A),t(b,B)].filter(Boolean).join(' + '),R=[t(c,C),t(d,D)].filter(Boolean).join(' + ');
+  return mc5('System, surroundings, verdict','Give the sign of ΔS<sub>sys</sub>, the sign of ΔS<sub>surr</sub>, and the verdict.',big5(exo?`${L} → ${R} + energy`:`${L} + energy → ${R}`),SP_CH5,spIdx5(Math.sign(nP-nR),exo),spWhy5(`${nR} mol of gas → ${nP} mol of gas.`,Math.sign(nP-nR),exo));},
+ phase(){const [e,sys,exo,w]=rnd(SP_PHASE5);return mc5('System, surroundings, verdict','Give the sign of ΔS<sub>sys</sub>, the sign of ΔS<sub>surr</sub>, and the verdict.',big5(e),SP_CH5,spIdx5(sys,!!exo),spWhy5(w,sys,!!exo));},
+ surr(){const exo=Math.random()<.5,x=rint(20,900);return mc5('ΔS of the surroundings',`A reaction has ΔH = ${exo?'−':'+'}${x} kJ. What is the sign of ΔS<sub>surr</sub>?`,'',['<b>Positive</b><span class="sub">surroundings more disordered</span>','<b>Negative</b><span class="sub">surroundings more ordered</span>'],exo?0:1,`ΔS<sub>surr</sub> always has the opposite sign of ΔH. ${exo?'An exothermic reaction heats the surroundings, so their entropy goes up.':'An endothermic reaction takes heat from the surroundings, so their entropy goes down.'}`,'pair');},
+ univ(){let s,u;do{s=(Math.random()<.5?-1:1)*rint(20,400);u=(Math.random()<.5?-1:1)*rint(20,400);}while(Math.abs(s+u)<8);const t=s+u;
+  return {type:'ΔS of the universe',ask:`ΔS<sub>sys</sub> = ${sg5(s,0)} J/K and ΔS<sub>surr</sub> = ${sg5(u,0)} J/K. What is ΔS<sub>univ</sub>?`,prompt:'',fields:sfield5('ΔS<sub>univ</sub> (J/K)'),
+   check:v=>({...sQ5(v,t,[[s-u,'<b>Add them.</b> ΔS<sub>univ</sub> = ΔS<sub>sys</sub> + ΔS<sub>surr</sub>.']]),why:`<p>ΔS<sub>univ</sub> = ${sg5(s,0)} + (${sg5(u,0)}) = <b>${sg5(t,0)} J/K</b>. It is ${t>0?'positive, so the process is <b>spontaneous</b>':'negative, so the process is <b>not spontaneous</b>'}.</p>`})};},
+ verdict(){let s,u;do{s=(Math.random()<.5?-1:1)*rint(20,400);u=(Math.random()<.5?-1:1)*rint(20,400);}while(Math.abs(s+u)<8||Math.sign(s)===Math.sign(u));const t=s+u;
+  return mc5('Spontaneous or not?',`ΔS<sub>sys</sub> = ${sg5(s,0)} J/K and ΔS<sub>surr</sub> = ${sg5(u,0)} J/K. Is the process spontaneous?`,'',['<b>Spontaneous</b><span class="sub">ΔS<sub>univ</sub> &gt; 0</span>','<b>Not spontaneous</b><span class="sub">ΔS<sub>univ</sub> &lt; 0</span>'],t>0?0:1,`ΔS<sub>univ</sub> = ${sg5(s,0)} + (${sg5(u,0)}) = ${sg5(t,0)} J/K, which is ${t>0?'positive: spontaneous':'negative: not spontaneous'}.`,'pair');},
+ concept(){return bankQ(rnd(SP_BANK5));}
+};
+GEN.spont=()=>SP_GEN5[wpick([[26,'rxn'],[16,'abs'],[10,'phase'],[10,'surr'],[10,'univ'],[10,'verdict'],[18,'concept']])]();
+
+/* ---------- Lesson 8: ΔS from S° ---------- */
+function sstdQ5(){const r=rnd(TRX5),ds=trxDS5(r),all=[...r.R,...r.P],P=tsum5(r.P,1),R=tsum5(r.R,1),nR=gasN5(r.R),nP=gasN5(r.P);
+  const nocoef=r.P.reduce((s,[,k])=>s+TD5[k][1],0)-r.R.reduce((s,[,k])=>s+TD5[k][1],0),elz=r.P.reduce((s,[c,k])=>s+(isEl5(k)?0:c*TD5[k][1]),0)-r.R.reduce((s,[c,k])=>s+(isEl5(k)?0:c*TD5[k][1]),0),hasEl=all.some(([,k])=>isEl5(k));
+  return {type:'ΔS from S°',ask:'Calculate ΔS for the reaction from the standard molar entropies.',prompt:big5(trxH5(r))+chips5(all.map(([,k])=>[spH5(k),TD5[k][1].toFixed(1)])) +'<span class="sub-line">S° values in J/mol·K</span>',fields:sfield5('ΔS (J/mol·K)'),
+   check:v=>({...sQ5(v,ds,[[nocoef,'<b>Use the coefficients.</b> Multiply each S° by the coefficient in front of that substance.'],hasEl?[elz,'<b>Elements are not zero here.</b> Unlike ΔH<sub>f</sub>, every substance has an S° above zero, including elements.']:null],'<b>Final minus first.</b> ΔS = products − reactants. Predicting the sign first catches this.'),
+    why:ol5([nR!==nP?`Predict first: ${nR} mol of gas → ${nP} mol of gas, so ΔS should be ${nP>nR?'positive':'negative'}.`:'Predict first: the moles of gas do not change, so expect a small ΔS that is hard to call.',`Products: ${hfTerm5(r.P,1,1)} = ${fd5(P,1)}`,`Reactants: ${hfTerm5(r.R,1,1)} = ${fd5(R,1)}`,`ΔS = ${fd5(P,1)} − ${fd5(R,1)} = <b>${sg5(ds,1)} J/mol·K</b>`])})};}
+const SS_BANK5=[
+ {q:'What is S° of O₂(g)?',a:'A positive number (205.2 J/mol·K). Elements are not zero',d:['0, because it is an element','It is negative','It depends on the reaction'],why:'ΔH<sub>f</sub> of an element is 0, but S° is not. By the 3rd Law, everything above 0 K has some entropy.'},
+ {q:'Which formula gives ΔS from S° values?',a:'ΔS = Σ(coef × S° products) − Σ(coef × S° reactants)',d:['ΔS = Σ(reactants) − Σ(products)','ΔS = ΔH ÷ T','ΔS = Σ(broken) − Σ(formed)'],why:'Final first, the same order as heats of formation.'},
+ {q:'You predict ΔS should be negative, and your calculation gives +198.7. The most likely mistake is…',a:'subtracting in the wrong order',d:['missing a coefficient','using the wrong units','nothing; the prediction must be wrong'],why:'A flipped subtraction gives the right size with the wrong sign. The sign check catches that, but it does not catch a missed coefficient.'},
+ {q:'What are the units of S°?',a:'J/mol·K',d:['kJ/mol','J/g·°C','kJ'],why:'Standard molar entropies are in joules, not kilojoules. That matters when you combine ΔS with ΔH later.'},
+ {q:'What does the 3rd Law say about entropy?',a:'A perfect crystal has zero entropy only at 0 K, so everything warmer has S° above 0',d:['Entropy of the universe always decreases','Elements have S° = 0','Entropy cannot be measured'],why:'That is why S° is an actual value for every substance, and why elements are not zero.'},
+];
+const SS_GEN5={calc:sstdQ5,
+ trend(){const [hi,lo,why]=rnd(ENT_CMP5),{choices,correct}=mcFrom(hi,[lo]);return mc5('S° trends','Which has the higher entropy?','',choices,correct,why,'pair');},
+ concept(){return bankQ(rnd(SS_BANK5));}};
+GEN.sstd=()=>SS_GEN5[wpick([[70,'calc'],[12,'trend'],[18,'concept']])]();
+
+/* ---------- Lesson 9: Gibbs free energy ---------- */
+function gSetup5(same){for(;;){const sH=Math.random()<.5?-1:1,sS=same==null?(Math.random()<.5?-1:1):(same?sH:-sH),H=+(sH*(20+Math.random()*380)).toFixed(1),S=+(sS*(30+Math.random()*320)).toFixed(1),inC=Math.random()<.6,tc=rnd([25,25,25,0,50,100,150,200,400,500,-20,75]),tk=inC?tc+273:rnd([200,250,298,298,350,400,500,600,800,1000]),G=H-tk*S/1000,piv=H/(S/1000);
+  if(Math.abs(G)<6)continue;if(same&&(piv<60||piv>4000))continue;return {H,S,inC,tc,tk,G,piv,sH,sS,T:inC?`${mn5(tc)} °C`:`${tk} K`};}}
+const gChips5=(s,noT)=>chips5([['ΔH',sg5(s.H,1)+' kJ/mol'],['ΔS',sg5(s.S,1)+' J/mol·K'],...(noT?[]:[['T',s.T]])]);
+const gSteps5=s=>[s.inC?`T = ${mn5(s.tc)} + 273 = ${s.tk} K`:null,`ΔS = ${sg5(s.S,1)} J/mol·K ÷ 1000 = ${sg5(s.S/1000,4)} kJ/mol·K`,`ΔG = ΔH − TΔS = ${fd5(s.H,1)} − (${s.tk})(${fd5(s.S/1000,4)}) = <b>${sk35(s.G)} kJ/mol</b>`,`ΔG is ${s.G<0?'negative, so the reaction is <b>spontaneous</b>':'positive, so the reaction is <b>not spontaneous</b>'} at this temperature.`];
+const G_CASES5=['Spontaneous at every temperature','Never spontaneous','Spontaneous only at low temperatures','Spontaneous only at high temperatures'];
+const gCase5=(sH,sS)=>sH<0?(sS>0?0:2):(sS<0?1:3);
+const G_CASEWHY5=['ΔH is − and ΔS is +. Both terms push ΔG negative, so it is spontaneous at every temperature.','ΔH is + and ΔS is −. Both terms push ΔG positive, so it is never spontaneous.','ΔH is − and ΔS is −. The favorable ΔH wins only while T is small enough to keep the TΔS term small: low temperatures only.','ΔH is + and ΔS is +. The favorable −TΔS term wins only once T is large: high temperatures only.'];
+const G_REAL5=[['H₂O(s) → H₂O(l)',6.01,22.0,'This is the melting point of ice, 0 °C.'],['H₂O(l) → H₂O(g)',40.7,109.0,'This is the boiling point of water, about 100 °C.'],['CaCO₃(s) → CaO(s) + CO₂(g)',178.3,160.7,''],['CCl₄(g) → C(s) + 2 Cl₂(g)',95.7,142.2,''],['N₂(g) + 3 H₂(g) → 2 NH₃(g)',-92.2,-198.7,''],['2 NO₂(g) → N₂O₄(g)',-57.2,-175.8,''],['2 SO₂(g) + O₂(g) → 2 SO₃(g)',-197.8,-188.0,'']];
+const D5_SKJ='<b>Convert ΔS to kJ.</b> ΔH is in kJ and ΔS is in J, so divide ΔS by 1000 first.';
+const G_BANK5=[
+ {q:'ΔG is negative. The reaction is…',a:'spontaneous',d:['not spontaneous','at the tipping point','endothermic'],why:'ΔG < 0 is spontaneous, ΔG > 0 is not, and ΔG = 0 is the tipping point. The sign is flipped compared with ΔS<sub>univ</sub>.'},
+ {q:'In ΔG = ΔH − TΔS, what must T be measured in?',a:'Kelvin',d:['Celsius','Either one','Joules'],why:'K = °C + 273. Standard temperature is 298 K.'},
+ {q:'ΔH is in kJ/mol and ΔS is in J/mol·K. Before using ΔG = ΔH − TΔS you must…',a:'divide ΔS by 1000 so it is in kJ',d:['multiply ΔS by 1000','divide ΔH by T','convert T to Celsius'],why:'The two terms have to be in the same energy unit. This is the most common mistake with ΔG.'},
+ {q:'Compared with ΔS<sub>univ</sub>, what is the advantage of ΔG?',a:'It gives the same verdict using only data about the system',d:['It is always positive','It does not depend on temperature','It measures the speed of the reaction'],why:'ΔG = ΔH − TΔS uses ΔH and ΔS of the system only. You never need the surroundings.'},
+ {q:'Raising the temperature makes which term matter more?',a:'The TΔS term',d:['The ΔH term','Neither; ΔG does not depend on T','Both equally'],why:'T multiplies ΔS, so the hotter it is, the more the entropy term controls the sign of ΔG.'},
+ {q:'At the pivot temperature, ΔG is…',a:'zero',d:['at its most negative','equal to ΔH','equal to ΔS'],why:'Setting ΔG = 0 gives T = ΔH ÷ ΔS. On one side of that temperature the reaction is spontaneous, on the other it is not.'},
+];
+const G_GEN5={
+ dG(){const s=gSetup5();return {type:'Calculating ΔG',ask:`Calculate ΔG at ${s.T}.`,prompt:gChips5(s),fields:sfield5('ΔG (kJ/mol)'),
+   check:v=>({...sQ5(v,s.G,[[s.H-s.tk*s.S,D5_SKJ],s.inC?[s.H-s.tc*s.S/1000,'<b>Use kelvins.</b> K = °C + 273.']:null,[s.H+s.tk*s.S/1000,'<b>It is ΔH minus TΔS.</b> Watch the double negative when ΔS is negative.'],[-s.tk*s.S/1000,'<b>Include ΔH.</b> ΔG = ΔH − TΔS.']]),why:ol5(gSteps5(s))})};},
+ spon(){const s=gSetup5();return mc5('Spontaneous at this temperature?',`Is the reaction spontaneous at ${s.T}?`,gChips5(s),['<b>Spontaneous</b><span class="sub">ΔG is negative</span>','<b>Not spontaneous</b><span class="sub">ΔG is positive</span>'],s.G<0?0:1,ol5(gSteps5(s)),'pair');},
+ pivot(){const s=gSetup5(true),real=Math.random()<.4?rnd(G_REAL5):null,H=real?real[1]:s.H,S=real?real[2]:s.S,piv=H/(S/1000),lowT=H<0;
+  return {type:'Pivot temperature',ask:'At what temperature does the reaction switch between spontaneous and not spontaneous?',prompt:(real?big5(real[0]):'')+chips5([['ΔH',sg5(H,real&&H<10?2:1)+' kJ/mol'],['ΔS',sg5(S,1)+' J/mol·K']]),fields:nfield('Pivot temperature (K)','K'),
+   check:v=>({...aQ5(v,piv,[[H/S,D5_SKJ],[piv-273,'<b>Leave it in kelvins.</b> T = ΔH ÷ ΔS already gives K.'],[S/H,'<b>ΔH goes on top.</b> T = ΔH ÷ ΔS.'],[S/H*1000,'<b>ΔH goes on top.</b> T = ΔH ÷ ΔS.']]),
+    why:ol5([`ΔS = ${sg5(S,1)} J/mol·K = ${sg5(S/1000,4)} kJ/mol·K`,`T = ΔH ÷ ΔS = ${fd5(H,real&&Math.abs(H)<10?2:1)} ÷ ${fd5(S/1000,4)} = <b>${sig(piv,piv>=1000?4:3)} K</b>`,`ΔH and ΔS are both ${lowT?'negative, so it is spontaneous <b>below</b>':'positive, so it is spontaneous <b>above</b>'} this temperature.${real&&real[3]?' '+real[3]:''}`])})};},
+ dir(){const s=gSetup5(true),T=sig(s.piv,s.piv>=1000?4:3),low=s.sH<0;return mc5('Above or below?',`The pivot temperature is ${T} K. At which temperatures is the reaction spontaneous?`,gChips5(s,true),[`<b>Below ${T} K</b><span class="sub">low temperatures</span>`,`<b>Above ${T} K</b><span class="sub">high temperatures</span>`],low?0:1,G_CASEWHY5[gCase5(s.sH,s.sS)],'pair');},
+ cases(){const s=gSetup5();return mc5('The four cases','When is this reaction spontaneous?',gChips5(s,true),G_CASES5,gCase5(s.sH,s.sS),G_CASEWHY5[gCase5(s.sH,s.sS)]);},
+ concept(){return bankQ(rnd(G_BANK5));}
+};
+GEN.gibbs=()=>G_GEN5[wpick([[32,'dG'],[12,'spon'],[20,'pivot'],[8,'dir'],[14,'cases'],[14,'concept']])]();
+
+/* ---------- Lesson 10: MgO lab ---------- */
+function mgCal5(w){for(let t=0;t<400;t++){const f=w===1?'Mg':'MgO',h=w===1?-462:-146,m=+(w===1?0.15+Math.random()*0.35:0.5+Math.random()*1.0).toFixed(2),ms=+(rnd([75,100,100,125])+m).toFixed(1),c=Math.random()<.5?0:+(5+Math.random()*10).toFixed(1),s=calMake5(f,h,m,ms,c,0.90,1.0);if(s)return s;}return mgCal5(w);}
+const MG_RX5=['Mg(s) + 2 HCl(aq) → MgCl₂(aq) + H₂(g)','MgO(s) + 2 HCl(aq) → MgCl₂(aq) + H₂O(l)','H₂(g) + ½ O₂(g) → H₂O(l)'];
+const MG_BANK5=[
+ {q:'To get the target Mg + ½ O₂ → MgO, which lab reaction has to be reversed?',a:'Reaction 2, MgO + 2 HCl → MgCl₂ + H₂O',d:['Reaction 1, Mg + 2 HCl → MgCl₂ + H₂','Reaction 3, H₂ + ½ O₂ → H₂O','None of them'],why:'MgO has to end up as a product, and it is a reactant in reaction 2. Reversing it also flips its ΔH from −146 to +146 kJ.'},
+ {q:'When the three reactions are added, which substances cancel?',a:'MgCl₂, HCl, H₂ and H₂O',d:['Mg, O₂ and MgO','Only HCl','Only H₂O and H₂'],why:'Each of those appears once on each side. Only Mg, ½ O₂ and MgO are left, which is the target.'},
+ {q:'Why is the ΔH<sub>f</sub> of MgO found with Hess\'s Law instead of being measured directly?',a:'Burning magnesium is too hot and bright to measure in a coffee-cup calorimeter',d:['Magnesium does not react with oxygen','The reaction is endothermic','MgO dissolves in water too quickly'],why:'The two reactions with HCl are gentle enough to run in a cup. Hess\'s Law then gives the ΔH of the reaction you could not measure.'},
+ {q:'Reaction 3, H₂ + ½ O₂ → H₂O, is not run in the lab. Where does its ΔH come from?',a:'A table: it is the ΔH<sub>f</sub> of liquid water, −285.8 kJ/mol',d:['It is assumed to be zero','It is measured with a thermometer','It is the same as reaction 1'],why:'Forming 1 mol of H₂O(l) from its elements is exactly the definition of a heat of formation, so the value is looked up.'},
+ {q:'Some heat escapes from the cup during reaction 1. How does that affect the measured ΔH for reaction 1?',a:'It comes out less negative than the true value',d:['It comes out more negative than the true value','It is not affected','It becomes positive'],why:'Lost heat means a smaller temperature rise, a smaller Q, and so a smaller (less negative) ΔH.'},
+ {q:'In the lab, ΔH for each reaction is found per mole of what?',a:'Mg for reaction 1 and MgO for reaction 2',d:['HCl for both','Water for both','MgCl₂ for both'],why:'HCl is in excess, so the solid is the limiting reactant. Divide −Q by the moles of Mg or MgO that reacted.'},
+ {q:'Both lab reactions make the solution warmer. What does that tell you?',a:'Both are exothermic, so both ΔH values are negative',d:['Both are endothermic','Reaction 1 is exothermic and reaction 2 is endothermic','Nothing; temperature does not show the sign'],why:'A temperature rise means the surroundings gained heat, so the reactions released it.'},
+];
+const MG_GEN5={
+ cal(){const w=rnd([1,2]),s=mgCal5(w);return {type:`Reaction ${w} · calorimetry`,ask:`${s.m.toFixed(2)} g of ${fx(s.f)} reacts completely with excess HCl in a calorimeter. Find ΔH for the reaction, per mole of ${fx(s.f)}.`,prompt:big5(MG_RX5[w-1])+calChips5(s),fields:sfield5('ΔH (kJ/mol)'),
+   check:v=>({...sQ5(v,s.dH,calAlts5(s),D5_CALSIGN),why:ol5(calSteps5(s))})};},
+ hess(){const h1=-rint(425,470),h2=-rint(128,150),ans=h1-h2-285.8;
+  return {type:"MgO lab · Hess's Law",ask:'A student measures the ΔH values for reactions 1 and 2. Use them with reaction 3 to find ΔH<sub>f</sub> of MgO.',prompt:hessP5('Mg(s) + ½ O₂(g) → MgO(s)',[[MG_RX5[0],h1],[MG_RX5[1],h2],[MG_RX5[2],-285.8]]),fields:sfield5('ΔH<sub>f</sub> of MgO (kJ/mol)'),
+   check:v=>({...sQ5(v,ans,[[h1+h2-285.8,'<b>Reverse reaction 2.</b> MgO has to be a product, so flip that reaction and change the sign of its ΔH.'],[h1-h2,'<b>Add reaction 3.</b> The H₂ from reaction 1 and the H₂O from reversed reaction 2 only cancel when H₂ + ½ O₂ → H₂O is included.'],[h1-h2+285.8,'<b>Keep reaction 3 as written.</b> Its ΔH stays −285.8 kJ.']]),
+    why:ol5([`Keep reaction 1: ΔH = ${sgn5(h1)} kJ`,`Reverse reaction 2 so MgO is a product: MgCl₂ + H₂O → MgO + 2 HCl, ΔH = ${sgn5(-h2)} kJ`,'Keep reaction 3: ΔH = −285.8 kJ',`MgCl₂, HCl, H₂ and H₂O cancel: ${sgn5(h1)} + ${sgn5(-h2).replace('+','')} + (−285.8) = <b>${sg5(ans,1)} kJ/mol</b>`])})};},
+ concept(){return bankQ(rnd(MG_BANK5),'MgO lab');}
+};
+GEN.mgolab=()=>MG_GEN5[wpick([[40,'cal'],[28,'hess'],[32,'concept']])]();
+
+
+/* ===================== UNIT 5: LEARN PAGES ===================== */
+const sol5=(n,q,body)=>`<details class="sol"><summary><span class="n">${n}</span><span class="q">${q}</span><span class="show"></span></summary><div class="body">${body}</div></details>`;
+const pset5=(items,intro)=>`<section><h2>Practice problems</h2><p class="muted">${intro||'Work each one on paper first, then open the solution to check every step.'}</p>${items.map(([q,b],i)=>sol5(i+1,q,b)).join('')}</section>`;
+const fact5=(k,v,d)=>`<div class="fact"><div class="k">${k}</div><div class="v">${v}</div>${d?`<div class="d">${d}</div>`:''}</div>`;
+const ex5=(title,body)=>`<div class="example"><div class="eyebrow">${title}</div>${body}</div>`;
+const SHEET5=[['Calorimetry','Q = msΔT + cΔT'],['Heat of reaction','ΔH = −Q ÷ mol'],['Bond energies','ΔH = broken − formed'],['Heats of formation','ΔH = products − reactants'],['Standard entropies','ΔS = products − reactants'],['Universe','ΔS<sub>univ</sub> = ΔS<sub>sys</sub> + ΔS<sub>surr</sub>'],['Free energy','ΔG = ΔH − TΔS'],['Pivot temperature','T = ΔH ÷ ΔS'],['Kelvin','K = °C + 273']];
+const sheetHTML5=()=>`<div class="sheet"><div class="grid">${SHEET5.map(([k,v])=>`<div class="row"><span class="k">${k}</span><span class="v">${v}</span></div>`).join('')}</div><p class="muted">Bond energies are the only one that goes reactants − products. For ΔG and the pivot temperature, put ΔS in kJ (divide by 1000) and T in kelvins.</p></div>`;
+
+LEARN.exoendo=()=>`
+<section>
+  <h2>System and surroundings</h2>
+  <p>The <b>system</b> is the reaction itself. The <b>surroundings</b> are everything else: the water, the beaker, the thermometer, your hand.</p>
+  <p>Energy that leaves one enters the other, so their signs are <b>always opposite</b>. Most sign mistakes in this unit come from mixing up which of the two a number is describing.</p>
+  <div class="callout tip"><p><b>Exo = exit.</b> In an exothermic reaction, energy exits the reaction.</p></div>
+</section>
+<section>
+  <h2>The master table</h2>
+  <div class="tscroll"><table><tr><th></th><th>Exothermic</th><th>Endothermic</th></tr>
+  <tr><td>Energy flows</td><td>system → surroundings</td><td>surroundings → system</td></tr>
+  <tr><td>ΔH (the system)</td><td><b>−</b></td><td><b>+</b></td></tr>
+  <tr><td>Q (the surroundings)</td><td>+</td><td>−</td></tr>
+  <tr><td>Temperature of the surroundings</td><td>goes up</td><td>goes down</td></tr>
+  <tr><td>Feels</td><td>hot</td><td>cold</td></tr>
+  <tr><td>Energy is written as a</td><td>product</td><td>reactant</td></tr>
+  <tr><td>ΔS<sub>surr</sub></td><td>+</td><td>−</td></tr></table></div>
+</section>
+<section>
+  <h2>Three shortcuts</h2>
+  <div class="facts">${fact5('Phase ladder','s → l → g','Going up (melting, boiling, sublimation) is endo. Going down (freezing, condensing, deposition) is exo.')}${fact5('Bonds','break +, form −','Breaking bonds is always endo. Forming bonds is always exo.')}${fact5('Reversing','flip the sign','Flipping a reaction swaps exo and endo. The size of ΔH stays the same.')}</div>
+  ${ex5('Worked example','<p>A reaction is run in a calorimeter and the water goes from 20 °C to 35 °C.</p><ol><li>The water is the surroundings. It warmed up, so it gained heat: Q is +.</li><li>That heat came from the reaction, so energy left the system.</li><li>The reaction is <b>exothermic</b> and ΔH is <b>negative</b>.</li></ol>')}
+</section>
+<section>
+  <h2>Common traps</h2>
+  <div class="callout warn"><p><b>"The temperature rose, so heat was absorbed, so it's endothermic."</b> This is wrong. The <i>water</i> absorbed the heat. The <i>reaction</i> released it, so the reaction is exothermic.</p></div>
+  <ul><li>Q and ΔH always have opposite signs, because Q is measured for the surroundings.</li><li>"Feels cold" means the process is taking heat from your hand: endothermic.</li><li>A negative ΔH<sub>f</sub> means forming that compound is exothermic.</li></ul>
+</section>
+${pset5([
+ ['Calorimeter water goes from 20 °C to 35 °C.','<p>The surroundings warmed up, so the reaction released heat. <span class="sa">Exothermic, ΔH −.</span></p>'],
+ ['N₂ + O₂ + 180 kJ → 2 NO','<p>Energy is written as a reactant. <span class="sa">Endothermic, ΔH = +180 kJ.</span></p>'],
+ ['Steam condensing','<p>Gas → liquid goes down the phase ladder. <span class="sa">Exothermic, ΔH −.</span></p>'],
+ ['Breaking the H−H bond','<p>Breaking a bond always takes energy. <span class="sa">Endothermic, ΔH +.</span></p>'],
+ ['Q = −1500 J','<p>The surroundings lost heat, so the reaction gained it. <span class="sa">Endothermic, ΔH +.</span></p>'],
+ ['A reaction has ΔH = −92 kJ. What about the reverse?','<p>Reversing flips the sign and keeps the size. <span class="sa">Endothermic, ΔH = +92 kJ.</span></p>'],
+ ['Dry ice subliming','<p>Solid → gas goes up the phase ladder. <span class="sa">Endothermic, ΔH +.</span></p>'],
+ ['A salt dissolves and the beaker feels cold.','<p>The beaker (surroundings) lost heat to the dissolving. <span class="sa">Endothermic, ΔH +.</span></p>'],
+ ['CH₄ + 2 O₂ → CO₂ + 2 H₂O + 890 kJ','<p>Energy is written as a product. <span class="sa">Exothermic, ΔH = −890 kJ.</span></p>'],
+ ['Bonds broken total 2000 kJ; bonds formed total 2400 kJ.','<p>ΔH = broken − formed = 2000 − 2400 = <span class="sa">−400 kJ, exothermic.</span></p>'],
+ ['Calorimeter water goes from 25.0 °C to 19.0 °C.','<p>The water cooled, so Q is −. The reaction took that heat in. <span class="sa">ΔH +, endothermic.</span></p>'],
+ ['2 H₂O → 2 H₂ + O₂, given that 2 H₂ + O₂ → 2 H₂O has ΔH = −483.6 kJ','<p>It is the reverse reaction, so the sign flips. <span class="sa">Endothermic, ΔH = +483.6 kJ.</span></p>'],
+ ['Water freezing','<p>Liquid → solid goes down the phase ladder. <span class="sa">Exothermic, ΔH −.</span></p>'],
+ ['Bonds broken total 1850 kJ; bonds formed total 1600 kJ.','<p>ΔH = 1850 − 1600 = <span class="sa">+250 kJ, endothermic.</span></p>'],
+ ['Forming the O=O bond from two O atoms','<p>Forming a bond always releases energy. <span class="sa">Exothermic, ΔH −.</span></p>'],
+ ['Q = +3200 J','<p>The surroundings gained heat, so the reaction released it. <span class="sa">ΔH −, exothermic.</span></p>'],
+ ['Sweat evaporating off skin','<p>Liquid → gas goes up the ladder. <span class="sa">Endothermic for the water.</span> It pulls heat from your body, which is why it cools you.</p>'],
+ ['ΔH<sub>f</sub> of NH₃ = −46 kJ/mol. Is forming NH₃ exo or endo?','<p>ΔH is negative. <span class="sa">Exothermic.</span></p>'],
+ ['6 CO₂ + 6 H₂O + energy → C₆H₁₂O₆ + 6 O₂','<p>Energy is written as a reactant. <span class="sa">Endothermic.</span></p>'],
+],'Decide exo or endo and the sign of ΔH for each one, then open it to check.')}`;
+
+LEARN.calor=()=>`
+<section>
+  <h2>The idea</h2>
+  <p>You can't put a thermometer inside a reaction, but you can put one in the water around it. Calorimetry measures how much heat the <b>surroundings</b> gained or lost, then flips the sign to find what the <b>reaction</b> did.</p>
+  <div class="facts">${fact5('Heat for the surroundings','Q = msΔT + cΔT','m = mass of the solution (g), s = specific heat (J/g·°C), ΔT = final − initial, c = calorimeter constant (J/°C)')}${fact5('Heat of reaction','ΔH = −Q ÷ mol','Moles of the substance that reacted or dissolved. Final answer in kJ/mol.')}</div>
+  <p>The minus sign converts from the surroundings' point of view to the system's.</p>
+</section>
+<section>
+  <h2>The steps</h2>
+  <ol><li>ΔT = final − initial. Keep its sign.</li><li>Q = msΔT, plus cΔT if a calorimeter constant is given. This is in joules.</li><li>Convert Q to kJ (divide by 1000).</li><li>Find the moles that reacted or dissolved.</li><li>ΔH = −Q ÷ mol.</li></ol>
+  ${ex5('Worked example','<p>2.00 g of NaOH dissolves. The solution has a mass of 52.0 g and goes from 21.0 °C to 30.6 °C. s = 4.18 J/g·°C and c = 0.</p><ol><li>ΔT = 30.6 − 21.0 = +9.6 °C</li><li>Q = (52.0)(4.18)(9.6) = 2087 J = 2.087 kJ</li><li>Moles: 2.00 g ÷ 40.00 g/mol = 0.0500 mol NaOH</li><li>ΔH = −2.087 kJ ÷ 0.0500 mol = <b>−41.7 kJ/mol</b> (exothermic, which fits the temperature rise)</li></ol>')}
+</section>
+<section>
+  <h2>Common traps</h2>
+  <ul><li><b>Include the cΔT term</b> whenever c is given. The cup changes temperature too.</li><li><b>Convert J to kJ</b> before reporting ΔH.</li><li><b>Use the full molar mass.</b> NaOH = 22.99 + 16.00 + 1.008 = 40.00 g/mol.</li><li>m is the mass of the <b>whole solution</b>, not just the solid.</li><li>Don't drop the minus sign in ΔH = −Q ÷ mol.</li></ul>
+</section>
+${pset5([
+ ['3.00 g of KCl (74.55 g/mol) dissolves. The solution has a mass of 50.0 g and goes from 22.0 °C to 18.4 °C. s = 4.18 J/g·°C and c = 5.6 J/°C. Find ΔH.','<ol><li>ΔT = 18.4 − 22.0 = −3.6 °C</li><li>Q = (50.0)(4.18)(−3.6) + (5.6)(−3.6) = −752.4 + (−20.2) = −772.6 J</li><li>Moles: 3.00 g ÷ 74.55 g/mol = 0.04024 mol</li><li>ΔH = −(−0.7726 kJ) ÷ 0.04024 mol = <span class="sa">+19.2 kJ/mol, endothermic</span></li></ol>'],
+])}`;
+
+LEARN.hess=()=>`
+<section>
+  <h2>The idea</h2>
+  <p>ΔH depends only on where a reaction starts and where it ends, not on the route. So if you can build your target reaction out of other reactions whose ΔH you know, you can add their ΔH values to get the one you want.</p>
+  <div class="facts">${fact5('Reverse a reaction','flip the sign of ΔH')}${fact5('Multiply a reaction','multiply ΔH by the same number')}${fact5('Add reactions','add their ΔH values')}</div>
+</section>
+<section>
+  <h2>The method</h2>
+  <ol><li>Look at the target. For each substance in it, find the given reaction that contains it.</li><li><b>Reverse</b> a given reaction if the substance is on the wrong side.</li><li><b>Multiply or divide</b> it so the coefficient matches the target.</li><li>Add the reactions. Everything that is not in the target should <b>cancel</b>.</li><li>Add the adjusted ΔH values.</li></ol>
+  ${ex5('Worked example','<p>Target: C + O₂ → CO₂</p><p class="eqn">(1) 2 C + O₂ → 2 CO &nbsp; ΔH = −221 kJ<br>(2) CO₂ → ½ O₂ + CO &nbsp; ΔH = +283 kJ</p><ol><li>The target has 1 C, so <b>halve</b> reaction 1: C + ½ O₂ → CO, ΔH = −110.5 kJ</li><li>The target has CO₂ as a product, so <b>flip</b> reaction 2: CO + ½ O₂ → CO₂, ΔH = −283 kJ</li><li>Add them. CO cancels, and ½ O₂ + ½ O₂ = O₂: C + O₂ → CO₂</li><li>ΔH = −110.5 + (−283) = <b>−393.5 kJ</b></li></ol>')}
+</section>
+<section>
+  <h2>Common traps</h2>
+  <ul><li>Reversing the equation but <b>forgetting to flip the sign</b> of ΔH.</li><li>Multiplying the equation but <b>not the ΔH</b>.</li><li>Not checking that the leftovers cancel. If something extra is left, a step still needs to be flipped or scaled.</li></ul>
+</section>
+${pset5([
+ ['Given N₂ + 2 O₂ → 2 NO₂ (ΔH = +66.4 kJ) and N₂ + 2 O₂ → N₂O₄ (ΔH = +9.2 kJ), find ΔH for 2 NO₂ → N₂O₄.','<ol><li>NO₂ has to be a reactant, so flip the first reaction: 2 NO₂ → N₂ + 2 O₂, ΔH = −66.4 kJ</li><li>Keep the second: N₂ + 2 O₂ → N₂O₄, ΔH = +9.2 kJ</li><li>N₂ and 2 O₂ cancel, leaving 2 NO₂ → N₂O₄</li><li>ΔH = −66.4 + 9.2 = <span class="sa">−57.2 kJ</span></li></ol>'],
+])}`;
+
+LEARN.bonds=()=>`
+<section>
+  <h2>The idea</h2>
+  <p>A reaction breaks the bonds in the reactants and forms the bonds in the products. Breaking bonds costs energy. Forming bonds gives energy back. ΔH is the difference.</p>
+  ${fact5('Bond energies','ΔH = Σ(bonds broken) − Σ(bonds formed)','Broken bonds are in the reactants; formed bonds are in the products.')}
+  <div class="callout warn" style="margin-top:14px"><p><b>This is reactants minus products.</b> It is the <i>only</i> formula in the unit that goes this way. Remember <b>B = Broken first</b>: Bond energies, Broken first, Backwards.</p></div>
+</section>
+<section>
+  <h2>The method</h2>
+  <ol><li>List every bond that breaks and every bond that forms.</li><li><b>Multiply</b> each bond energy by how many of that bond there are. Count the bonds in one molecule, then multiply by the coefficient.</li><li>Add up the broken side and the formed side.</li><li>Broken − formed.</li></ol>
+  ${ex5('Worked example','<p class="eqn">H<sub>2</sub> + Cl<sub>2</sub> → 2 HCl</p><p>H−H = 436, Cl−Cl = 243, H−Cl = 431 kJ/mol</p><ol><li>Broken: 1 H−H + 1 Cl−Cl = 436 + 243 = 679 kJ</li><li>Formed: 2 H−Cl = 2(431) = 862 kJ</li><li>ΔH = 679 − 862 = <b>−183 kJ</b></li></ol><p>More energy is released forming the new bonds than was spent breaking the old ones, so the reaction is exothermic.</p>')}
+</section>
+<section>
+  <h2>Common traps</h2>
+  <ul><li>Doing formed − broken. That gives the right size with the wrong sign.</li><li>Forgetting to multiply by the <b>number of bonds</b>. 2 H₂O has four O−H bonds, not two.</li><li>Missing a double or triple bond. O₂ is O=O and N₂ is N≡N.</li></ul>
+</section>
+${pset5([
+ ['Use H−H = 436, Cl−Cl = 243 and H−Cl = 431 kJ/mol to find ΔH for H₂ + Cl₂ → 2 HCl. Cover the worked example and do it from scratch.','<ol><li>Broken: 436 + 243 = 679 kJ</li><li>Formed: 2(431) = 862 kJ</li><li>ΔH = 679 − 862 = <span class="sa">−183 kJ</span></li></ol>'],
+])}`;
+
+LEARN.hform=()=>`
+<section>
+  <h2>What ΔH<sub>f</sub> is</h2>
+  <p>The <b>heat of formation</b>, ΔH<sub>f</sub>, is the ΔH for making exactly <b>1 mol</b> of a compound from its <b>elements in their standard states</b>.</p>
+  <ul><li>Elements in their standard states (O₂, H₂, N₂, C, Fe) have <b>ΔH<sub>f</sub> = 0</b>.</li><li>Values come from a table. You don't calculate them.</li><li><b>Phase matters.</b> H₂O(l) is −285.8 kJ/mol, but H₂O(g) is −241.8 kJ/mol.</li></ul>
+  <div class="callout"><p><b>ΔH vs ΔH<sub>f</sub>.</b> ΔH is for any reaction. ΔH<sub>f</sub> is the ΔH of one specific kind of reaction. ΔH<sub>f</sub> values are the inputs you use to calculate a reaction's ΔH.</p></div>
+  ${ex5('Quick check · which is a ΔH<sub>f</sub> reaction?','<p class="eqn">(a) 2 H₂ + O₂ → 2 H₂O<br>(b) C + 2 H₂ → CH₄<br>(c) CO + ½ O₂ → CO₂</p><p><b>Only (b).</b> Reaction (a) makes 2 mol, not 1. Reaction (c) starts from CO, which is a compound.</p>')}
+</section>
+<section>
+  <h2>Using the values</h2>
+  ${fact5('Heats of formation','ΔH = Σ(coef × ΔH<sub>f</sub> products) − Σ(coef × ΔH<sub>f</sub> reactants)','Products minus reactants.')}
+  <div class="callout tip" style="margin-top:14px"><p><b>F = Final first.</b> Formation: final minus first. This is the opposite order from bond energies.</p></div>
+  ${ex5('Worked example','<p class="eqn">CH<sub>4</sub> + 2 O<sub>2</sub> → CO<sub>2</sub> + 2 H<sub>2</sub>O(l)</p><p>CH₄ = −74.8, CO₂ = −393.5, H₂O(l) = −285.8 kJ/mol</p><ol><li>Products: (−393.5) + 2(−285.8) = −965.1 kJ</li><li>Reactants: (−74.8) + 2(0) = −74.8 kJ</li><li>ΔH = −965.1 − (−74.8) = <b>−890.3 kJ</b></li></ol>')}
+</section>
+<section>
+  <h2>Common traps</h2>
+  <ul><li><b>Subtracting a negative means adding.</b> −965.1 − (−74.8) is −965.1 + 74.8.</li><li><b>Multiply every value by its coefficient.</b></li><li>Elements are 0, but only in their standard states.</li><li>Check the phase of water before you pick its value.</li></ul>
+</section>
+${pset5([
+ ['2 CO + O₂ → 2 CO₂ (CO = −110.5, CO₂ = −393.5 kJ/mol)','<ol><li>Products: 2(−393.5) = −787 kJ</li><li>Reactants: 2(−110.5) + 0 = −221 kJ</li><li>ΔH = −787 − (−221) = <span class="sa">−566 kJ</span></li></ol>'],
+ ['C₃H₈(g) + 5 O₂ → 3 CO₂ + 4 H₂O(l) (C₃H₈ = −103.8, CO₂ = −393.5, H₂O(l) = −285.8 kJ/mol)','<ol><li>Products: 3(−393.5) + 4(−285.8) = −1180.5 + (−1143.2) = −2323.7 kJ</li><li>Reactants: (−103.8) + 5(0) = −103.8 kJ</li><li>ΔH = −2323.7 − (−103.8) = <span class="sa">−2219.9 kJ</span></li></ol>'],
+ ['Back-solve: 2 CO + O₂ → 2 CO₂ has ΔH = −566 kJ, and ΔH<sub>f</sub> of CO₂ is −393.5 kJ/mol. Find ΔH<sub>f</sub> of CO.','<ol><li>Let x = ΔH<sub>f</sub> of CO.</li><li>−566 = 2(−393.5) − [2x + 0] = −787 − 2x</li><li>2x = −787 + 566 = −221</li><li>x = <span class="sa">−110.5 kJ/mol</span></li></ol>'],
+])}`;
+
+LEARN.heatst=()=>`
+<section>
+  <h2>The idea</h2>
+  <p>A ΔH belongs to the <b>balanced equation as written</b>. That makes it one more conversion factor, like a mole ratio.</p>
+  <p class="eqn big-eq">2 H<sub>2</sub> + O<sub>2</sub> → 2 H<sub>2</sub>O &nbsp; ΔH = −483.6 kJ</p>
+  <p>This says 483.6 kJ is released per <b>2 mol H₂</b>, per <b>1 mol O₂</b>, or per <b>2 mol H₂O</b>.</p>
+  <div class="callout"><p>All three describe the <b>same single event</b>. They are not separate amounts of energy for each substance.</p></div>
+</section>
+<section>
+  <h2>The recipe</h2>
+  ${roadHTML(['grams','÷ molar mass','moles','× kJ ÷ coefficient','kJ'])}
+  <p>Use the coefficient of the substance you were given.</p>
+  ${ex5('Worked example','<p>How much heat is released when 10.0 g of H₂ burns?</p><ol><li>10.0 g ÷ 2.016 g/mol = 4.96 mol H₂</li><li>4.96 mol H₂ × (483.6 kJ ÷ 2 mol H₂) = <b>1.20 × 10³ kJ released</b></li></ol>')}
+</section>
+<section>
+  <h2>Common traps</h2>
+  <ul><li><b>Don't round too early.</b> Keep extra digits in the moles and round at the end.</li><li>Forgetting to divide by the coefficient. 483.6 kJ goes with <i>2</i> mol of H₂.</li><li>Using grams with the ΔH directly. Always go through moles.</li></ul>
+</section>
+${pset5([
+ ['CH₄ + 2 O₂ → CO₂ + 2 H₂O, ΔH = −890 kJ. How much heat is released when 8.00 g of CH₄ (16.04 g/mol) burns?','<ol><li>8.00 g ÷ 16.04 g/mol = 0.4988 mol CH₄</li><li>0.4988 mol × (890 kJ ÷ 1 mol CH₄) = <span class="sa">444 kJ released</span></li></ol>'],
+ ['Same reaction. How much heat is released when 8.00 g of O₂ (32.00 g/mol) reacts?','<ol><li>8.00 g ÷ 32.00 g/mol = 0.250 mol O₂</li><li>0.250 mol × (890 kJ ÷ 2 mol O₂) = <span class="sa">111 kJ released</span></li></ol>'],
+])}`;
+
+LEARN.entropy=()=>`
+<section>
+  <h2>What entropy is</h2>
+  <p><b>Entropy</b>, S, is disorder: how much freedom particles have to move and spread out.</p>
+  <div class="facts">${fact5('+ΔS','more chaotic','Particles are freer and more spread out.')}${fact5('−ΔS','more organized','Particles are more confined and ordered.')}</div>
+  <p>"ΔS" with no label means the <b>system</b>.</p>
+</section>
+<section>
+  <h2>Predicting the sign</h2>
+  <p>Check in this order and stop at the first one that applies.</p>
+  <ol><li><b>Did the moles of gas change?</b> More gas in the products is +. Less gas is −. This beats everything else.</li><li><b>Did the phase change?</b> Toward gas is +. Toward solid is −.</li><li><b>Did a solid dissolve into (aq) ions?</b> That is +.</li></ol>
+  ${ex5('Worked example','<p class="eqn">C<sub>3</sub>H<sub>8</sub>(g) + 5 O<sub>2</sub>(g) → 3 CO<sub>2</sub>(g) + 4 H<sub>2</sub>O(g)</p><ol><li>Count gas moles on each side: 1 + 5 = 6 on the left, 3 + 4 = 7 on the right.</li><li>6 → 7 is more gas, so ΔS is <b>positive</b>.</li></ol>')}
+</section>
+<section>
+  <h2>Common traps</h2>
+  <ul><li>Counting <b>all</b> moles instead of only the gases. Solids, liquids and (aq) don't count in step 1.</li><li>Forgetting the coefficients when you count gas moles.</li><li>Confusing ΔS with ΔH. A reaction can release heat and still become more ordered.</li></ul>
+</section>
+${pset5([
+ ['H₂O(g) → H₂O(l)','<p>Gas → liquid. <span class="sa">ΔS is −.</span></p>'],
+ ['2 H₂O₂(l) → 2 H₂O(l) + O₂(g)','<p>0 mol of gas → 1 mol of gas. <span class="sa">ΔS is +.</span></p>'],
+ ['C₃H₈ + 5 O₂ → 3 CO₂ + 4 H₂O, all gases','<p>6 mol of gas → 7 mol of gas. <span class="sa">ΔS is +.</span></p>'],
+ ['2 SO₂(g) + O₂(g) → 2 SO₃(g)','<p>3 mol of gas → 2 mol of gas. <span class="sa">ΔS is −.</span></p>'],
+ ['KNO₃(s) → K⁺(aq) + NO₃⁻(aq)','<p>A solid dissolves into ions. <span class="sa">ΔS is +.</span></p>'],
+ ['N₂(g) + 2 H₂(g) → N₂H₄(l)','<p>3 mol of gas → 0 mol of gas. <span class="sa">ΔS is −.</span></p>'],
+],'Predict the sign of ΔS for each one, then open it to check.')}`;
+
+LEARN.spont=()=>`
+<section>
+  <h2>What "spontaneous" means</h2>
+  <p>A <b>spontaneous</b> process happens on its own, without energy being fed in continuously.</p>
+  <ul><li>It does <b>not</b> mean fast. Rusting is spontaneous and slow.</li><li>A starting spark is allowed. A match lights the fire; after that it burns by itself.</li><li>If one direction is spontaneous, the reverse is not.</li><li>Temperature can change the answer.</li></ul>
+</section>
+<section>
+  <h2>The surroundings and the universe</h2>
+  <div class="facts">${fact5('Surroundings','ΔS<sub>surr</sub> has the opposite sign of ΔH','An exothermic reaction heats the surroundings, so they get more chaotic.')}${fact5('2nd Law','ΔS<sub>univ</sub> = ΔS<sub>sys</sub> + ΔS<sub>surr</sub>','Spontaneous if ΔS<sub>univ</sub> &gt; 0.')}</div>
+  <div class="tscroll"><table><tr><th>ΔS<sub>sys</sub></th><th>ΔS<sub>surr</sub></th><th>Verdict</th></tr><tr><td>+</td><td>+</td><td><b>Always</b> spontaneous</td></tr><tr><td>−</td><td>−</td><td><b>Never</b> spontaneous</td></tr><tr><td>+</td><td>−</td><td rowspan="2">Depends on temperature</td></tr><tr><td>−</td><td>+</td></tr></table></div>
+</section>
+<section>
+  <h2>Worked examples</h2>
+  ${ex5('Propane burning','<ol><li>ΔS<sub>sys</sub>: 6 mol of gas → 7 mol of gas, so it is +.</li><li>Combustion is exothermic, so ΔS<sub>surr</sub> is +.</li><li>Both positive: <b>always spontaneous</b>.</li></ol>')}
+  ${ex5('Ice melting','<ol><li>ΔS<sub>sys</sub>: solid → liquid, so it is +.</li><li>Melting is endothermic, so ΔS<sub>surr</sub> is −.</li><li>Mixed signs: <b>depends on temperature</b>. That is why ice melts on a counter but not in a freezer.</li></ol>')}
+</section>
+<section>
+  <h2>Common traps</h2>
+  <ul><li>Deciding from ΔS<sub>sys</sub> alone. A system can become more ordered and still be spontaneous if the surroundings gain more.</li><li>Giving ΔS<sub>surr</sub> the <i>same</i> sign as ΔH. It is always the opposite.</li><li>Saying "spontaneous" when you mean "fast".</li></ul>
+</section>
+${pset5([
+ ['A(g) + 2 B(g) → 3 C(g) + D(g) + energy','<p>3 mol of gas → 4 mol of gas: ΔS<sub>sys</sub> +. Energy is a product (exo): ΔS<sub>surr</sub> +. <span class="sa">Always spontaneous.</span></p>'],
+ ['H₂O(l) → H₂O(s)','<p>Liquid → solid: ΔS<sub>sys</sub> −. Freezing is exo: ΔS<sub>surr</sub> +. <span class="sa">Depends on temperature.</span></p>'],
+ ['N₂ + 3 H₂ → 2 NH₃, ΔH = −92 kJ','<p>4 mol of gas → 2 mol of gas: ΔS<sub>sys</sub> −. Exothermic: ΔS<sub>surr</sub> +. <span class="sa">Depends on temperature.</span></p>'],
+ ['2 H₂O(g) + energy → 2 H₂(g) + O₂(g)','<p>2 mol of gas → 3 mol of gas: ΔS<sub>sys</sub> +. Energy is a reactant (endo): ΔS<sub>surr</sub> −. <span class="sa">Depends on temperature.</span></p>'],
+ ['2 NO₂(g) → N₂(g) + 2 O₂(g), ΔH = −66 kJ','<p>2 mol of gas → 3 mol of gas: ΔS<sub>sys</sub> +. Exothermic: ΔS<sub>surr</sub> +. <span class="sa">Always spontaneous.</span></p>'],
+ ['N₂(g) + 2 O₂(g) → 2 NO₂(g), ΔH = +66 kJ','<p>3 mol of gas → 2 mol of gas: ΔS<sub>sys</sub> −. Endothermic: ΔS<sub>surr</sub> −. <span class="sa">Never spontaneous.</span></p>'],
+],'For each one give the sign of ΔS<sub>sys</sub>, the sign of ΔS<sub>surr</sub>, and the verdict.')}`;
+
+LEARN.sstd=()=>`
+<section>
+  <h2>Standard molar entropy</h2>
+  <p><b>S°</b> is the actual entropy of 1 mol of a substance at 25 °C and 1 atm, in <b>J/mol·K</b>.</p>
+  <div class="callout warn"><p><b>Elements are NOT zero.</b> This is different from ΔH<sub>f</sub>. By the 3rd Law, everything above 0 K has some entropy, so O₂, H₂ and every other element has an S° you have to include.</p></div>
+  ${fact5('Entropy of reaction','ΔS = Σ(coef × S° products) − Σ(coef × S° reactants)','Final first, the same order as heats of formation.')}
+</section>
+<section>
+  <h2>Trends in S°</h2>
+  <ul><li><b>Gas &gt; liquid &gt; solid.</b></li><li>Bigger or more complex molecules have higher S°.</li><li>Dissolved ions have higher S° than the solid they came from.</li></ul>
+</section>
+<section>
+  <h2>The method</h2>
+  <ol><li><b>Predict the sign first</b> from the moles of gas.</li><li>Multiply each S° by its coefficient. Circle every coefficient so you don't miss one.</li><li>Products − reactants.</li><li>Check the sign against your prediction.</li></ol>
+  ${ex5('Worked example','<p class="eqn">2 H<sub>2</sub> + O<sub>2</sub> → 2 H<sub>2</sub>O(l)</p><p>H₂ = 130.7, O₂ = 205.2, H₂O(l) = 69.9 J/mol·K</p><ol><li>Predict: 3 mol of gas → 0 mol of gas, so ΔS should be negative.</li><li>Products: 2(69.9) = 139.8</li><li>Reactants: 2(130.7) + 205.2 = 466.6</li><li>ΔS = 139.8 − 466.6 = <b>−326.8 J/mol·K</b>, negative as predicted.</li></ol>')}
+</section>
+<section>
+  <h2>Common traps</h2>
+  <ul><li>Treating elements as zero.</li><li>The sign check catches a <b>flipped subtraction</b>, but it does <b>not</b> catch a missed coefficient.</li><li>The answer is in joules, not kilojoules. That matters in the next lesson.</li></ul>
+</section>
+${pset5([
+ ['N₂ + 3 H₂ → 2 NH₃ (N₂ = 191.6, H₂ = 130.7, NH₃ = 192.5 J/mol·K)','<ol><li>Predict: 4 mol of gas → 2 mol of gas, so negative.</li><li>Products: 2(192.5) = 385.0</li><li>Reactants: 191.6 + 3(130.7) = 583.7</li><li>ΔS = 385.0 − 583.7 = <span class="sa">−198.7 J/mol·K</span></li></ol>'],
+ ['2 SO₂ + O₂ → 2 SO₃ (SO₂ = 248.2, O₂ = 205.2, SO₃ = 256.8 J/mol·K)','<ol><li>Predict: 3 mol of gas → 2 mol of gas, so negative.</li><li>Products: 2(256.8) = 513.6</li><li>Reactants: 2(248.2) + 205.2 = 701.6</li><li>ΔS = 513.6 − 701.6 = <span class="sa">−188.0 J/mol·K</span></li></ol>'],
+])}`;
+
+LEARN.gibbs=()=>`
+<section>
+  <h2>The idea</h2>
+  <p>ΔS<sub>univ</sub> tells you whether a reaction is spontaneous, but you need the surroundings to find it. <b>Gibbs free energy</b> gives the same verdict using only data about the system.</p>
+  ${fact5('Gibbs free energy','ΔG = ΔH − TΔS','T is in kelvins. ΔH and ΔS must be in the same energy unit.')}
+  <div class="facts" style="margin-top:12px">${fact5('ΔG &lt; 0','spontaneous')}${fact5('ΔG &gt; 0','not spontaneous')}${fact5('ΔG = 0','tipping point')}</div>
+  <p>The sign is flipped compared with ΔS<sub>univ</sub>: spontaneous means ΔS<sub>univ</sub> is positive but ΔG is <b>negative</b>.</p>
+</section>
+<section>
+  <h2>The four cases</h2>
+  <div class="tscroll"><table><tr><th>ΔH</th><th>ΔS</th><th>Spontaneous…</th></tr><tr><td>−</td><td>+</td><td><b>always</b></td></tr><tr><td>+</td><td>−</td><td><b>never</b></td></tr><tr><td>−</td><td>−</td><td>at <b>low</b> temperatures only</td></tr><tr><td>+</td><td>+</td><td>at <b>high</b> temperatures only</td></tr></table></div>
+  <p>T multiplies ΔS, so a higher temperature makes the entropy term matter more.</p>
+  ${fact5('Pivot temperature','T = ΔH ÷ ΔS','Where ΔG = 0. Put ΔS in kJ first. Only exists when ΔH and ΔS have the same sign.')}
+</section>
+<section>
+  <h2>Worked example</h2>
+  ${ex5('N₂ + 3 H₂ → 2 NH₃ at 25 °C','<p>ΔH = −92.6 kJ/mol, ΔS = −198.1 J/mol·K</p><ol><li>T = 25 + 273 = 298 K</li><li>ΔS = −198.1 ÷ 1000 = −0.1981 kJ/mol·K</li><li>ΔG = −92.6 − (298)(−0.1981) = −92.6 + 59.0 = <b>−33.6 kJ/mol</b></li><li>ΔG is negative, so it is <b>spontaneous</b> at 25 °C.</li></ol>')}
+</section>
+<section>
+  <h2>Common traps</h2>
+  <ul><li><b>Convert ΔS from J to kJ</b> (divide by 1000). ΔH is in kJ.</li><li><b>Convert °C to K</b> (K = °C + 273). Standard temperature is 298 K.</li><li>Watch the double negative: −T × (−ΔS) adds.</li><li>Negative ΔG is the spontaneous one.</li></ul>
+</section>
+${pset5([
+ ['ΔH = −120 kJ/mol, ΔS = −150 J/mol·K, at 25 °C. Find ΔG, the pivot temperature, and when it is spontaneous.','<ol><li>T = 298 K and ΔS = −0.150 kJ/mol·K</li><li>ΔG = −120 − (298)(−0.150) = −120 + 44.7 = <span class="sa">−75.3 kJ/mol, spontaneous</span></li><li>Pivot: T = −120 ÷ −0.150 = <span class="sa">800 K</span></li><li>Case (−, −): <span class="sa">spontaneous below 800 K</span></li></ol>'],
+ ['ΔH = +178 kJ/mol, ΔS = +161 J/mol·K. Find ΔG at 25 °C, the pivot temperature, and when it is spontaneous.','<ol><li>This is case (+, +): high temperatures only.</li><li>ΔG = 178 − (298)(0.161) = 178 − 48.0 = <span class="sa">+130 kJ/mol, not spontaneous at 25 °C</span></li><li>Pivot: T = 178 ÷ 0.161 = <span class="sa">1106 K</span></li><li><span class="sa">Spontaneous above 1106 K</span></li></ol>'],
+ ['CCl₄(g) → C(s) + 2 Cl₂(g), ΔH = +95.7 kJ/mol, ΔS = +142.2 J/mol·K. Find the pivot temperature and when it is spontaneous.','<ol><li>ΔS = 0.1422 kJ/mol·K</li><li>T = 95.7 ÷ 0.1422 = <span class="sa">673 K</span></li><li>Case (+, +): <span class="sa">spontaneous above 673 K</span></li></ol>'],
+])}`;
+
+LEARN.mgolab=()=>`
+<section>
+  <h2>The goal</h2>
+  <p>Find the heat of formation of MgO, which is the ΔH of this target reaction:</p>
+  <p class="eqn big-eq">Mg(s) + ½ O<sub>2</sub>(g) → MgO(s)</p>
+  <p>Burning magnesium is far too hot and bright to measure in a coffee cup. So the lab measures two gentler reactions by <b>calorimetry</b>, then combines them with <b>Hess's Law</b>.</p>
+</section>
+<section>
+  <h2>The three reactions</h2>
+  <div class="tscroll"><table><tr><th></th><th>Reaction</th><th>ΔH (theoretical)</th></tr>
+  <tr><td>1</td><td>Mg(s) + 2 HCl(aq) → MgCl₂(aq) + H₂(g)</td><td>−462 kJ/mol Mg</td></tr>
+  <tr><td>2</td><td>MgO(s) + 2 HCl(aq) → MgCl₂(aq) + H₂O(l)</td><td>−146 kJ/mol MgO</td></tr>
+  <tr><td>3</td><td>H₂(g) + ½ O₂(g) → H₂O(l)</td><td>−285.8 kJ/mol</td></tr></table></div>
+  <p>Reactions 1 and 2 are measured in the calorimeter: Q = msΔT + cΔT, then ΔH = −Q ÷ mol of Mg or MgO. Reaction 3 is the ΔH<sub>f</sub> of liquid water, taken from a table.</p>
+</section>
+<section>
+  <h2>Putting them together</h2>
+  <p>MgO has to be a product, so <b>reverse reaction 2</b>. Reactions 1 and 3 stay as written.</p>
+  <div class="hstack">
+   <div><span class="eqn">Mg + <s>2 HCl</s> → <s>MgCl₂</s> + <s>H₂</s></span><span class="dh">−462 kJ</span></div>
+   <div><span class="eqn"><s>MgCl₂</s> + <s>H₂O</s> → MgO + <s>2 HCl</s></span><span class="dh">+146 kJ</span></div>
+   <div><span class="eqn"><s>H₂</s> + ½ O₂ → <s>H₂O</s></span><span class="dh">−285.8 kJ</span></div>
+   <div class="tot"><span class="eqn">Mg + ½ O₂ → MgO</span><span class="dh">−601.8 kJ</span></div>
+  </div>
+  <ul><li><b>MgCl₂</b> is made in reaction 1 and used in reversed reaction 2.</li><li><b>2 HCl</b> is used in reaction 1 and made in reversed reaction 2.</li><li><b>H₂</b> is made in reaction 1 and used in reaction 3.</li><li><b>H₂O</b> is made in reaction 3 and used in reversed reaction 2.</li></ul>
+  <p>ΔH<sub>f</sub> of MgO = −462 + 146 − 285.8 = −601.8 ≈ <b>−602 kJ/mol</b></p>
+</section>
+<section>
+  <h2>Common traps</h2>
+  <ul><li>Reversing reaction 2 but leaving its ΔH as −146. It becomes <b>+146</b>.</li><li>Leaving out reaction 3. Without it, H₂ and H₂O don't cancel.</li><li>Dividing by moles of HCl. The acid is in excess; divide by the moles of Mg or MgO.</li><li>Heat that escapes the cup makes the temperature rise too small, so the measured ΔH values come out less negative than they should.</li></ul>
+</section>
+${pset5([
+ ['A student measures ΔH = −450 kJ/mol for reaction 1 and −139 kJ/mol for reaction 2. What ΔH<sub>f</sub> of MgO does that give?','<ol><li>Keep reaction 1: −450 kJ</li><li>Reverse reaction 2: +139 kJ</li><li>Keep reaction 3: −285.8 kJ</li><li>ΔH<sub>f</sub> = −450 + 139 − 285.8 = <span class="sa">−596.8 kJ/mol</span></li></ol>'],
+ ['0.250 g of Mg (24.31 g/mol) reacts with excess HCl. The solution has a mass of 100.3 g and warms from 22.0 °C to 33.0 °C. s = 4.18 J/g·°C and c = 0. Find ΔH for reaction 1.','<ol><li>ΔT = 33.0 − 22.0 = +11.0 °C</li><li>Q = (100.3)(4.18)(11.0) = 4612 J = 4.612 kJ</li><li>Moles: 0.250 g ÷ 24.31 g/mol = 0.010284 mol Mg</li><li>ΔH = −4.612 kJ ÷ 0.010284 mol = <span class="sa">−448 kJ/mol</span></li></ol>'],
+])}`;
+
+const U5_REF={};
+U5_TOPICS.forEach(t=>U5_REF[t.id]={title:'Formula sheet',html:sheetHTML5});
+Object.assign(U5_REF,{
+ exoendo:{title:'The master table',html:()=>'<div class="cols2"><div><b>Exothermic</b><span>Energy: system → surroundings. ΔH −, Q +. Surroundings warm up, feels hot. Energy is a product. ΔS<sub>surr</sub> +.</span></div><div><b>Endothermic</b><span>Energy: surroundings → system. ΔH +, Q −. Surroundings cool down, feels cold. Energy is a reactant. ΔS<sub>surr</sub> −.</span></div></div><p class="muted" style="font-size:.85rem;margin:10px 0 0">Up the phase ladder (s → l → g) is endo. Breaking bonds is endo; forming bonds is exo. Reversing a reaction flips the sign of ΔH.</p>'},
+ entropy:{title:'The three checks',html:()=>'<ul class="rulelist"><li>Moles of gas: more gas in the products is +, less is −. This beats everything.</li><li>Phase: toward gas is +, toward solid is −.</li><li>A solid dissolving into (aq) ions is +.</li></ul>'},
+ spont:{title:'System, surroundings, universe',html:()=>'<ul class="rulelist"><li>ΔS<sub>surr</sub> has the opposite sign of ΔH.</li><li>ΔS<sub>univ</sub> = ΔS<sub>sys</sub> + ΔS<sub>surr</sub>; spontaneous if it is positive.</li><li>Both + : always. Both − : never. Mixed: depends on temperature.</li></ul>'},
+ mgolab:{title:'The three reactions',html:()=>'<ul class="rulelist"><li>1: Mg + 2 HCl → MgCl₂ + H₂, −462 kJ/mol Mg</li><li>2: MgO + 2 HCl → MgCl₂ + H₂O, −146 kJ/mol MgO (reverse this one)</li><li>3: H₂ + ½ O₂ → H₂O(l), −285.8 kJ/mol</li><li>Target: Mg + ½ O₂ → MgO. Q = msΔT + cΔT and ΔH = −Q ÷ mol.</li></ul>'},
+});
+Object.assign(GOALS,GOALS_U5);
+
+</script>
+<script>
 /* ===================== TOPICS & UI ===================== */
 const TOPICS=[
  {id:'elements',title:'Elements & Symbols',blurb:'Fifty elements. Name to symbol and back, until it\'s automatic.',lead:'The 50 elements this course expects you to know by name and symbol.'},
@@ -2592,7 +3416,7 @@ const TOPICS=[
  {id:'naming',title:'Naming Compounds',blurb:'Two systems, one decision rule. Prefixes or Roman numerals, never both.',lead:'Molecular vs. ionic naming, formula to name and name to formula.'},
  {id:'mole',title:'The Mole & Avogadro\'s Number',blurb:'Moles, particles, grams, and percent composition.',lead:'Convert between moles, particles, and grams, and find percent composition.'}
 ];
-TOPICS.forEach(t=>t.unit=1);TOPICS.push(...U2_TOPICS,...U34_TOPICS);
+TOPICS.forEach(t=>t.unit=1);TOPICS.push(...U2_TOPICS,...U34_TOPICS,...U5_TOPICS);
 const byId=id=>TOPICS.find(t=>t.id===id);
 const view=document.getElementById('view');
 const PT_BTN='<button class="btn sm pt-btn" onclick="openTable()"><i><b></b><b></b><b></b><b></b><b></b><b></b></i>Periodic table</button>';
@@ -2602,14 +3426,15 @@ let ionFilterOpen=false;
 /* ---------- units & routing ---------- */
 const UNITS={1:{h1:['Nomenclature','&amp; the Mole.'],lead:'Six topics. Learn the rules, then drill until they stick. Every question checks itself and explains the answer.',foot:'Chemistry · Unit 1 · Nomenclature and the Mole'},
  2:{h1:['Atomic Theory','&amp; Periodic Trends.'],lead:'Five topics. Learn the ideas, then practice explaining them. Every question checks itself, including your reasoning.',foot:'Chemistry · Unit 2 · Atomic Theory and Periodic Trends'},
- 3:{label:'Units 3 &amp; 4',h1:['Reactions &amp;','Stoichiometry.'],lead:'Nine topics for the combined test. Reactions first, then the calculations built on them. Every question checks itself and explains the answer.',foot:'Chemistry · Units 3 and 4 · Reactions and Stoichiometry',groups:[{id:'u3',label:'Unit 3 · Chemical reactions'},{id:'u4',label:'Unit 4 · Stoichiometry and solutions'}]}};
-const DEFAULT_UNIT=3;
+ 3:{label:'Units 3 &amp; 4',h1:['Reactions &amp;','Stoichiometry.'],lead:'Nine topics for the combined test. Reactions first, then the calculations built on them. Every question checks itself and explains the answer.',foot:'Chemistry · Units 3 and 4 · Reactions and Stoichiometry',groups:[{id:'u3',label:'Unit 3 · Chemical reactions'},{id:'u4',label:'Unit 4 · Stoichiometry and solutions'}]},
+ 5:{h1:['Energy &amp;','Entropy.'],lead:'Eleven lessons on heat, disorder, and what makes a reaction go. Learn each idea, then practice until the signs stop tripping you up. Every question checks itself and shows the full solution.',foot:'Chemistry · Unit 5 · Thermochemistry and Thermodynamics',base:0,after:()=>`<div class="eyebrow grp">Formula cheat sheet</div>${sheetHTML5()}`}};
+const DEFAULT_UNIT=5;
 function setFoot(u){const f=document.getElementById('foot-unit');if(f)f.textContent=UNITS[u].foot;}
 function render(){
   const h=location.hash||'#home';
   const m=h.match(/^#t\/([a-z]+)\/(learn|practice)$/);
   if(m&&byId(m[1]))renderTopic(byId(m[1]),m[2]);
-  else{const u=h.match(/^#u([1-4])$/);if(u&&u[1]==='4')u[1]='3';renderHome(u?+u[1]:DEFAULT_UNIT);}
+  else{const u=h.match(/^#u([1-5])$/);if(u&&u[1]==='4')u[1]='3';renderHome(u?+u[1]:DEFAULT_UNIT);}
   window.scrollTo({top:0,behavior:'instant'});
 }
 window.addEventListener('hashchange',render);
@@ -2620,14 +3445,14 @@ function renderHome(unit){
   const acc=att?Math.round(100*cor/att):0;
   view.innerHTML=`
   <div class="hero">
-    <div class="seg unit-seg" role="tablist" aria-label="Unit">${[1,2,3].map(u=>`<button role="tab" aria-selected="${u===unit}" class="${u===unit?'active':''}" onclick="location.hash='#u${u}'">${UNITS[u].label||'Unit '+u}</button>`).join('')}</div>
+    <div class="seg unit-seg" role="tablist" aria-label="Unit">${[1,2,3,5].map(u=>`<button role="tab" aria-selected="${u===unit}" class="${u===unit?'active':''}" onclick="location.hash='#u${u}'">${UNITS[u].label||'Unit '+u}</button>`).join('')}</div>
     <div class="eyebrow">Chemistry · ${U.label||'Unit '+unit}</div>
     <h1><span>${U.h1[0]}</span><span>${U.h1[1]}</span></h1>
     <p class="lead">${U.lead}</p>
     <div class="stats"><span class="chip"><b>${done}/${list.length}</b> topics mastered</span><span class="chip"><b>${att}</b> questions answered</span><span class="chip"><b>${acc}%</b> accuracy</span>${PT_BTN}</div>
   </div>
   ${(U.groups||[null]).map(g=>`${g?`<div class="eyebrow grp">${g.label}</div>`:''}<div class="cards">${list.filter(t=>!g||t.part===g.id).map(t=>{const i=list.indexOf(t),p=tp(t.id);const d=p.correct>=goal(t.id);
-    return `<a class="card${d?' done':''}" href="#t/${t.id}/${p.learned?'practice':'learn'}"><div class="num">${String(i+1).padStart(2,'0')}${t.hot?'<span class="hot">Heavily tested</span>':''}</div><h3>${t.title}</h3><div class="cfoot"><p>${t.blurb}</p><span class="go" title="${d?'Mastered':p.correct+' correct so far'}">${d?'✓':'→'}</span></div></a>`}).join('')}</div>`).join('')}`;
+    return `<a class="card${d?' done':''}" href="#t/${t.id}/${p.learned?'practice':'learn'}"><div class="num">${String(i+(U.base??1)).padStart(2,'0')}${t.hot?'<span class="hot">Heavily tested</span>':''}</div><h3>${t.title}</h3><div class="cfoot"><p>${t.blurb}</p><span class="go" title="${d?'Mastered':p.correct+' correct so far'}">${d?'✓':'→'}</span></div></a>`}).join('')}</div>`).join('')}${U.after?U.after():''}`;
 }
 
 function renderTopic(t,tab){
@@ -2640,7 +3465,7 @@ function renderTopic(t,tab){
   <div class="narrow">
     <div class="toprow"><a class="btn sm" href="#u${t.unit}">← All topics</a>${PT_BTN}</div>
     <div class="thead">
-      <div class="eyebrow" style="margin-top:12px">${UNITS[t.unit].label||'Unit '+t.unit} · Topic ${list.indexOf(t)+1} of ${list.length}</div>
+      <div class="eyebrow" style="margin-top:12px">${UNITS[t.unit].label||'Unit '+t.unit} · ${UNITS[t.unit].base===0?'Lesson '+list.indexOf(t):'Topic '+(list.indexOf(t)+1)+' of '+list.length}</div>
       <h1>${t.title}</h1>
       <p class="lead">${t.lead}</p>
       <div class="row">${seg}${mastery}</div>
@@ -2669,7 +3494,7 @@ Object.assign(REF,{
  families:{title:'Charges by group',html:()=>`<div class="tscroll"><table><tr><th>Group</th><th>1 (I)</th><th>2 (II)</th><th>13 (III)</th><th>15 (V)</th><th>16 (VI)</th><th>17 (VII)</th><th>18 (VIII)</th></tr><tr><td>Valence e⁻</td><td>1</td><td>2</td><td>3</td><td>5</td><td>6</td><td>7</td><td>8</td></tr><tr><td>Ion</td><td>1+</td><td>2+</td><td>3+</td><td>3−</td><td>2−</td><td>1−</td><td>none</td></tr></table></div>`},
  nomen:{title:'Ions & formulas',html:()=>REF.naming.html()}
 });
-Object.assign(REF,U34_REF);
+Object.assign(REF,U34_REF);Object.assign(REF,U5_REF);
 function renderPractice(t){
   if(!session||session.topic!==t.id)session={topic:t.id,i:0,score:0,q:null,answered:false};
   const s=session;const panel=document.getElementById('panel');
